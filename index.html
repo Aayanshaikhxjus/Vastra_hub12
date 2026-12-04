@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#10B981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MONEY SAVE (365 Days)</title>
+  <style>
+    :root {
+      --primary: #10B981;
+      --primary-dark: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --secondary: #0F172A;
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --info: #3B82F6;
+      --info-soft: rgba(59, 130, 246, 0.14);
+      --bg-outer: #E2E8F0;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --card-2: #F1F5F9;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: #020617;
+      --bg: #0F172A;
+      --card: #1E293B;
+      --card-2: #0B1220;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    @media (min-width: 450px) {
+      .app-shell {
+        min-height: calc(100dvh - 20px);
+        margin-top: 10px;
+        margin-bottom: 10px;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+        border: 1px solid var(--border);
+      }
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== SPLASH SCREEN ===== */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(160deg, #0F172A 0%, #064E3B 55%, #0F172A 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      transition: opacity 0.45s ease;
+    }
+
+    #splashScreen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      margin-bottom: 22px;
+      animation: popIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .splash-title { font-size: 28px; font-weight: 900; letter-spacing: 0.6px; }
+    .splash-title span { color: var(--primary); }
+    .splash-subtitle { font-size: 14px; color: #CBD5E1; margin-top: 6px; font-weight: 600; }
+    .splash-credit { font-size: 11px; color: #94A3B8; margin-top: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+    .splash-bar-wrap { width: 210px; height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; margin-top: 24px; }
+    .splash-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10B981, #F59E0B); border-radius: 999px; animation: splashFill 5s linear forwards; }
+    @keyframes splashFill { from { width: 0%; } to { width: 100%; } }
+
+    /* ===== HEADER ===== */
+    #appHeader {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+    .brand-title { font-size: 15px; font-weight: 900; letter-spacing: -0.2px; }
+    .brand-title span { color: var(--primary); }
+    .header-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+
+    #goalSwitcher {
+      max-width: 148px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    #mainContent {
+      flex: 1;
+      padding: 14px 14px calc(134px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+
+    /* ===== LAYOUT & CARDS ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .badge-green { background: var(--primary-soft); color: var(--primary-dark); }
+    [data-theme="dark"] .badge-green { color: #34D399; }
+    .badge-amber { background: var(--accent-soft); color: #B45309; }
+    [data-theme="dark"] .badge-amber { color: #FBBF24; }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-accent { background: var(--accent); color: #0F172A; }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-soft { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* ===== FORM CONTROLS ===== */
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .input, .select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); }
+
+    /* ===== HERO PROGRESS CARD ===== */
+    .hero-card { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: #FFFFFF; border: none; }
+    .hero-amount { font-size: 32px; font-weight: 900; color: #34D399; margin: 4px 0 10px; letter-spacing: -0.5px; }
+    .progress-track { width: 100%; height: 10px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #10B981, #F59E0B); border-radius: 999px; transition: width 0.35s ease; }
+    .hero-stat-label { font-size: 10px; color: #94A3B8; font-weight: 600; }
+    .hero-stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    /* ===== SEGMENTED TABS & MONTH CHIPS ===== */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .segmented-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .chip-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .chip-btn.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    /* ===== INTERACTIVE DAY TILES ===== */
+    .day-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .day-tile {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .day-tile:active { transform: scale(0.95); }
+    .day-tile.done { background: var(--primary-soft); border-color: var(--primary); }
+    .day-tile.today { box-shadow: inset 0 0 0 2px var(--accent); }
+    .day-tile.locked-future { opacity: 0.55; background: var(--card-2); }
+    .tile-day { font-size: 10px; font-weight: 800; color: var(--text-muted); }
+    .tile-amt { font-size: 14px; font-weight: 900; color: var(--primary); }
+    .day-tile.done .tile-amt { color: var(--primary-dark); }
+    [data-theme="dark"] .day-tile.done .tile-amt { color: #34D399; }
+    .tile-tag { font-size: 9px; font-weight: 800; color: var(--text-muted); }
+
+    /* ===== CALENDAR VIEW ===== */
+    .cal-summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-cell {
+      min-height: 56px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+    }
+    .cal-cell.empty { background: transparent; border: none; cursor: default; }
+    .cal-cell.done { background: var(--primary-soft); border-color: var(--primary); }
+    .cal-cell.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .cal-cell.locked-future { opacity: 0.52; }
+    .cal-num { font-size: 11px; font-weight: 900; color: var(--text); }
+    .cal-amt { font-size: 9px; font-weight: 800; color: var(--primary-dark); line-height: 1.1; }
+    [data-theme="dark"] .cal-amt { color: #34D399; }
+    .cal-status { font-size: 8px; font-weight: 800; color: var(--text-muted); }
+
+    /* ===== CERTIFICATES CARDS ===== */
+    .cert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--card-2);
+    }
+    .cert-row.unlocked { border-color: var(--primary); background: var(--primary-soft); }
+    .cert-row.blocked { border-color: rgba(239, 68, 68, 0.45); background: var(--danger-soft); }
+    .cert-preview { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
+
+    /* ===== BOTTOM CHROME ===== */
+    #bottomChrome {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      z-index: 40;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    #ad-banner-slot {
+      height: 50px;
+      width: 100%;
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      overflow: hidden;
+    }
+
+    .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; gap: 2px; }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 2px;
+      border-radius: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-icon { font-size: 17px; line-height: 1; }
+
+    /* ===== MODAL & TOAST ===== */
+    #modalOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.68);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 450px) { #modalOverlay { align-items: center; padding: 16px; } }
+    #modalBox {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(22px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+    }
+    @media (min-width: 450px) { #modalBox { border-radius: 24px; border: 1px solid var(--border); } }
+
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: var(--secondary);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* ===== TOGGLE SWITCH ===== */
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: var(--border); border-radius: 999px; cursor: pointer; transition: 0.2s; }
+    .slider:before { content: ""; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #FFFFFF; border-radius: 50%; transition: 0.2s; }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .plan-option { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; background: var(--card-2); cursor: pointer; }
+    .plan-option.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* ===== AUTH & PROFILE STYLES ===== */
+    .profile-avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--primary);
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .profile-stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pass-wrap .input {
+      padding-right: 44px;
+    }
+    .pass-eye-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .pass-eye-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .auth-scroll-pad {
+      padding-bottom: 380px;
+    }
+    .profile-bio-box {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+    .privacy-policy-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-height: 56dvh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .privacy-policy-text h4 {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      margin: 10px 0 4px;
+    }
+  </style>
+  <!-- Firebase Compat SDKs (Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <!-- 5-SECOND BRANDED SPLASH SCREEN -->
+  <div id="splashScreen">
+    <div class="splash-logo-wrap">
+      <svg width="74" height="74" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="44" stroke="#10B981" stroke-width="5" stroke-dasharray="220 56" stroke-linecap="round" transform="rotate(-45 50 50)"/>
+        <circle cx="50" cy="50" r="34" fill="#10B981" fill-opacity="0.16" stroke="#F59E0B" stroke-width="3.5"/>
+        <text x="50" y="57" text-anchor="middle" fill="#F59E0B" font-size="34" font-weight="900" font-family="Arial, sans-serif">₹</text>
+        <text x="50" y="75" text-anchor="middle" fill="#34D399" font-size="11" font-weight="800" font-family="Arial, sans-serif" letter-spacing="1.2">365</text>
+      </svg>
+    </div>
+    <div class="splash-title">MONEY <span>SAVE</span></div>
+    <div class="splash-subtitle">365 Days Challenge</div>
+    <div class="splash-credit">Developed by AAYAN SHAIKH</div>
+    <div class="splash-bar-wrap">
+      <div class="splash-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div class="app-shell">
+    <header id="appHeader" class="hidden">
+      <div>
+        <div class="brand-row">
+          <span class="brand-dot"></span>
+          <div class="brand-title">MONEY SAVE <span>(365)</span></div>
+        </div>
+        <div id="headerDate" class="header-date"></div>
+      </div>
+      <select id="goalSwitcher" onchange="switchGoal(this.value)"></select>
+    </header>
+
+    <main id="mainContent"></main>
+
+    <!-- BOTTOM CHROME -->
+    <div id="bottomChrome" class="hidden">
+      <div id="ad-banner-slot">
+        <script>
+          atOptions = {
+            'key' : 'd2d142687e782f14fe9cbb3c11808ef5',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bauval.org/22/d2d142687e782f14fe9cbb3c11808ef5"></script>
+      </div>
+
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" data-tab="home" onclick="setTab('home')">
+          <span class="nav-icon">🏠</span><span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="grid" onclick="setTab('grid')">
+          <span class="nav-icon">📅</span><span>Months</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="withdraw" onclick="setTab('withdraw')">
+          <span class="nav-icon">💸</span><span>Withdraw</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="certs" onclick="setTab('certs')">
+          <span class="nav-icon">🏆</span><span>Certs</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="settings" onclick="setTab('settings')">
+          <span class="nav-icon">⚙️</span><span>Settings</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modalOverlay" class="hidden" onclick="if(event.target===this) closeModal()">
+    <div id="modalBox"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    let STORAGE_KEY = 'money_save_365_permanent';
+
+    // Firebase Initialization
+    const firebaseConfig = {
+      apiKey: "AIzaSyBucTTO1BYOkZ7pfw3iRhonJ-YB0ATO9jo",
+      authDomain: "save-money-365days.firebaseapp.com",
+      projectId: "save-money-365days",
+      storageBucket: "save-money-365days.firebasestorage.app",
+      messagingSenderId: "379586102024",
+      appId: "1:379586102024:web:c7ee449e20d58af7cca2bd",
+      measurementId: "G-7ZDNGZVTHM"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const fbAuth = firebase.auth();
+    const fbDb = firebase.firestore();
+
+    let currentUser = null;
+    let userProfile = null;
+    let authReady = false;
+    let authUiMode = 'login'; // 'login' | 'register'
+    let tempRegPic = '';
+    let cloudSyncTimer = null;
+    const LEGACY_KEYS = ['money_save_365_clean_v6', 'money_save_365_clean_v5'];
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+
+    // Adsterra Smartlinks
+    const ADSTERRA_SMARTLINK_1 = 'https://araplhn.org/4/0ade20974afe1de4c7093c31dd9d57ca';
+    const ADSTERRA_SMARTLINK_2 = 'https://asiafilm.org/4/a07121d3a2fa2039993e7843b3fe7269';
+    const REMOTE_ADS_CONFIG_URL = '';
+
+    let activeAds = {
+      bannerUrl: ADSTERRA_SMARTLINK_1,
+      monthlyCertUrl: ADSTERRA_SMARTLINK_1,
+      yearlyCertUrl: ADSTERRA_SMARTLINK_2,
+      dailySaveUrl: ADSTERRA_SMARTLINK_1
+    };
+
+    let state = {
+      userName: 'AAYAN SHAIKH',
+      activeGoalId: null,
+      lastDailySaveAdAt: 0,
+      goals: [],
+      settings: {
+        darkMode: false,
+        reminderEnabled: false,
+        reminderTime: '20:00',
+        defaultTag: 'Cash'
+      }
+    };
+
+    // UI transient state
+    let currentTab = 'home';
+    let gridFilter = 'all';
+    let monthsViewMode = 'grid';
+    let calCursor = new Date();
+    let selectedMonthIdx = 0;
+    let recoveryPopupShown = false;
+
+    // -------------------------------------------------------------------------
+    // DATE & FORMAT HELPERS
+    // -------------------------------------------------------------------------
+    function toISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseISO(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(iso, n) {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() + n);
+      return toISO(d);
+    }
+
+    function daysBetween(isoA, isoB) {
+      return Math.floor((parseISO(isoB) - parseISO(isoA)) / 86400000);
+    }
+
+    function todayISO() { return toISO(new Date()); }
+
+    function isFutureDate(iso) {
+      if (!iso) return false;
+      return iso > todayISO();
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return 'Flexible';
+      return parseISO(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function fmtShortDate(iso) {
+      if (!iso) return '';
+      return parseISO(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    function fmtINR(n) {
+      return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function triggerSmartlink(url) {
+      if (!url) return;
+      try {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } catch (e) {}
+    }
+
+    function triggerDailySaveAdOncePer24h() {
+      const now = Date.now();
+      const last = Number(state.lastDailySaveAdAt || 0);
+      if (now - last >= TWENTY_FOUR_HOURS_MS) {
+        state.lastDailySaveAdAt = now;
+        saveState();
+        triggerSmartlink(activeAds.dailySaveUrl);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // STORAGE, THEME, MODAL, TOAST & SILENT REMOTE ADS SYNC
+    // -------------------------------------------------------------------------
+    function countDoneItems(parsed) {
+      if (!parsed || !Array.isArray(parsed.goals)) return 0;
+      let count = 0;
+      for (const g of parsed.goals) {
+        if (Array.isArray(g.items)) {
+          for (const it of g.items) if (it.done) count++;
+        }
+      }
+      return count;
+    }
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        let parsed = raw ? JSON.parse(raw) : null;
+
+        // Auto-migrate from older versions (v5 / v6) if permanent key is empty
+        if (!parsed || !Array.isArray(parsed.goals) || !parsed.goals.length) {
+          let bestLegacy = null;
+          let bestScore = -1;
+          for (const key of LEGACY_KEYS) {
+            const legacyRaw = localStorage.getItem(key);
+            if (!legacyRaw) continue;
+            try {
+              const legacyParsed = JSON.parse(legacyRaw);
+              if (legacyParsed && Array.isArray(legacyParsed.goals) && legacyParsed.goals.length) {
+                const score = countDoneItems(legacyParsed);
+                if (score >= bestScore) {
+                  bestScore = score;
+                  bestLegacy = legacyParsed;
+                }
+              }
+            } catch (err) {}
+          }
+          if (bestLegacy) {
+            parsed = bestLegacy;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          }
+        }
+
+        if (parsed) {
+          state = {
+            ...state,
+            ...parsed,
+            settings: { ...state.settings, ...(parsed.settings || {}) }
+          };
+        }
+      } catch (e) { console.error('Load state error:', e); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { console.error('Save state error:', e); }
+      scheduleCloudSync();
+    }
+
+    function scheduleCloudSync() {
+      if (!currentUser) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        syncStateToCloud(false);
+      }, 600);
+    }
+
+    async function syncStateToCloud(showMsg) {
+      if (!currentUser) return;
+      try {
+        await fbDb.collection('users').doc(currentUser.uid).set({
+          profile: userProfile || {},
+          appState: state,
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (showMsg) showToast('Cloud backup synced!');
+      } catch (e) {
+        console.error('Cloud sync error:', e);
+        if (showMsg) showToast('Cloud sync failed. Check internet.');
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.settings.darkMode ? 'dark' : 'light');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+      document.getElementById('modalBox').innerHTML = '';
+    }
+
+    function getActiveGoal() {
+      return state.goals.find(g => g.id === state.activeGoalId) || state.goals[0] || null;
+    }
+
+    async function silentSyncRemoteAds() {
+      if (!REMOTE_ADS_CONFIG_URL) return;
+      try {
+        const res = await fetch(REMOTE_ADS_CONFIG_URL);
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (cfg.bannerUrl) activeAds.bannerUrl = cfg.bannerUrl;
+        if (cfg.monthlyCertUrl) activeAds.monthlyCertUrl = cfg.monthlyCertUrl;
+        if (cfg.yearlyCertUrl) activeAds.yearlyCertUrl = cfg.yearlyCertUrl;
+        if (cfg.dailySaveUrl) activeAds.dailySaveUrl = cfg.dailySaveUrl;
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // GOAL & SCHEDULE GENERATOR
+    // -------------------------------------------------------------------------
+    function assignMonthBucket(dayIndex, totalDays) {
+      const perMonth = totalDays / 12;
+      return Math.min(12, Math.floor(dayIndex / perMonth) + 1);
+    }
+
+    function buildScheduleItems({ planType, startDate, bundleFreq, customTarget, customDays }) {
+      const items = [];
+      let targetAmount = 0;
+      let endDate = startDate;
+
+      if (planType === 'low_to_high') {
+        for (let i = 1; i <= 365; i++) {
+          const dt = addDays(startDate, i - 1);
+          items.push({ id: i, label: `Day ${i}`, monthNum: assignMonthBucket(i - 1, 365), date: dt, amount: i, done: false, doneDate: null, tag: null });
+          targetAmount += i;
+          endDate = dt;
+        }
+      } else if (planType === 'high_to_low') {
+        for (let i = 1; i <= 365; i++) {
+          const amt = 366 - i;
+          const dt = addDays(startDate, i - 1);
+          items.push({ id: i, label: `Day ${i}`, monthNum: assignMonthBucket(i - 1, 365), date: dt, amount: amt, done: false, doneDate: null, tag: null });
+          targetAmount += amt;
+          endDate = dt;
+        }
+      } else if (planType === 'random') {
+        const arr = Array.from({ length: 365 }, (_, k) => k + 1);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        for (let i = 1; i <= 365; i++) {
+          const dt = addDays(startDate, i - 1);
+          items.push({ id: i, label: `Day ${i}`, monthNum: assignMonthBucket(i - 1, 365), date: dt, amount: arr[i - 1], done: false, doneDate: null, tag: null });
+          targetAmount += arr[i - 1];
+          endDate = dt;
+        }
+      } else if (planType === 'bundle') {
+        if (bundleFreq === 'weekly') {
+          let dIdx = 1, wNum = 1;
+          while (dIdx <= 365) {
+            let sum = 0;
+            for (let k = 0; k < 7 && dIdx <= 365; k++, dIdx++) sum += dIdx;
+            const due = addDays(startDate, dIdx - 2);
+            items.push({ id: wNum, label: `Week ${wNum}`, monthNum: assignMonthBucket(wNum - 1, 53), date: due, amount: sum, done: false, doneDate: null, tag: null });
+            targetAmount += sum;
+            endDate = due;
+            wNum++;
+          }
+        } else {
+          let dIdx = 1, mNum = 1;
+          for (let m = 1; m <= 12; m++) {
+            const chunk = m === 12 ? (365 - dIdx + 1) : 30;
+            let sum = 0;
+            for (let k = 0; k < chunk && dIdx <= 365; k++, dIdx++) sum += dIdx;
+            const due = addDays(startDate, dIdx - 2);
+            items.push({ id: mNum, label: `Month ${mNum}`, monthNum: mNum, date: due, amount: sum, done: false, doneDate: null, tag: null });
+            targetAmount += sum;
+            endDate = due;
+            mNum++;
+          }
+        }
+      } else if (planType === 'custom') {
+        const total = Math.max(100, Math.round(Number(customTarget) || 25000));
+        const days = Math.max(12, Math.min(365, Math.round(Number(customDays) || 365)));
+        const base = Math.floor(total / days);
+        const rem = total - base * days;
+        for (let i = 1; i <= days; i++) {
+          const amt = base + (i === days ? rem : 0);
+          const dt = addDays(startDate, i - 1);
+          items.push({ id: i, label: `Day ${i}`, monthNum: assignMonthBucket(i - 1, days), date: dt, amount: amt, done: false, doneDate: null, tag: null });
+          targetAmount += amt;
+          endDate = dt;
+        }
+      }
+
+      return { items, targetAmount, endDate };
+    }
+
+    function createGoal(cfg) {
+      const built = buildScheduleItems(cfg);
+      return {
+        id: 'goal_' + Date.now(),
+        name: cfg.name || '365 Days Saving',
+        planType: cfg.planType,
+        startDate: cfg.startDate,
+        endDate: built.endDate,
+        targetAmount: built.targetAmount,
+        items: built.items,
+        withdrawals: []
+      };
+    }
+
+    function getGoalStats(goal) {
+      let grossSaved = 0, cashSaved = 0, onlineSaved = 0, doneCount = 0;
+      for (const it of goal.items) {
+        if (it.done) {
+          grossSaved += it.amount;
+          doneCount++;
+          if (it.tag === 'Online') onlineSaved += it.amount;
+          else if (it.tag === 'Both') {
+            cashSaved += Math.floor(it.amount / 2);
+            onlineSaved += Math.ceil(it.amount / 2);
+          } else {
+            cashSaved += it.amount;
+          }
+        }
+      }
+
+      let pendingRecovery = 0;
+      for (const w of goal.withdrawals) {
+        if (w.remaining > 0) pendingRecovery += w.remaining;
+      }
+
+      const netSaved = Math.max(0, grossSaved - pendingRecovery);
+      const remaining = Math.max(0, goal.targetAmount - netSaved);
+      const pct = goal.targetAmount > 0 ? Math.min(100, Math.round((netSaved / goal.targetAmount) * 100)) : 0;
+
+      const doneDates = [...new Set(goal.items.filter(i => i.done && i.doneDate).map(i => i.doneDate))].sort();
+      let streak = 0;
+      if (doneDates.length) {
+        let run = 1;
+        for (let i = doneDates.length - 1; i > 0; i--) {
+          if (daysBetween(doneDates[i - 1], doneDates[i]) === 1) run++;
+          else break;
+        }
+        const last = doneDates[doneDates.length - 1];
+        const today = todayISO();
+        streak = (last === today || daysBetween(last, today) === 1) ? run : 0;
+      }
+
+      return {
+        grossSaved,
+        pendingRecovery,
+        netSaved,
+        remaining,
+        pct,
+        doneCount,
+        totalCount: goal.items.length,
+        cashSaved,
+        onlineSaved,
+        streak
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // MAIN RENDER CONTROLLER
+    // -------------------------------------------------------------------------
+    function renderApp() {
+      applyTheme();
+      const header = document.getElementById('appHeader');
+      const chrome = document.getElementById('bottomChrome');
+
+      if (!authReady) {
+        header.classList.add('hidden');
+        chrome.classList.add('hidden');
+        document.getElementById('mainContent').innerHTML = `
+          <div style="text-align:center; padding:80px 20px;">
+            <div style="font-size:28px;">☁️</div>
+            <div style="font-size:15px; font-weight:800; margin-top:10px;">Loading your account...</div>
+          </div>`;
+        return;
+      }
+
+      if (!currentUser) {
+        header.classList.add('hidden');
+        chrome.classList.add('hidden');
+        renderAuthScreen();
+        return;
+      }
+
+      if (!state.goals.length) {
+        header.classList.add('hidden');
+        chrome.classList.add('hidden');
+        renderOnboarding(false);
+        return;
+      }
+
+      if (!state.activeGoalId || !state.goals.some(g => g.id === state.activeGoalId)) {
+        state.activeGoalId = state.goals[0].id;
+      }
+
+      header.classList.remove('hidden');
+      chrome.classList.remove('hidden');
+
+      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      document.getElementById('goalSwitcher').innerHTML = state.goals.map(g =>
+        `<option value="${g.id}" ${g.id === state.activeGoalId ? 'selected' : ''}>${escapeHtml(g.name)}</option>`
+      ).join('');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === currentTab);
+      });
+
+      if (currentTab === 'home') renderHome();
+      else if (currentTab === 'grid') renderGridTab();
+      else if (currentTab === 'withdraw') renderWithdrawTab();
+      else if (currentTab === 'certs') renderCertsTab();
+      else if (currentTab === 'settings') renderSettingsTab();
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      renderApp();
+      document.getElementById('mainContent').scrollTop = 0;
+    }
+
+    function switchGoal(id) {
+      state.activeGoalId = id;
+      selectedMonthIdx = 0;
+      saveState();
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
+    // ONBOARDING / CREATE NEW GOAL
+    // -------------------------------------------------------------------------
+    let chosenPlanType = 'low_to_high';
+    function renderOnboarding(isModal) {
+      chosenPlanType = 'low_to_high';
+      const today = todayISO();
+      const html = `
+        <div class="stack">
+          <div style="text-align:center; padding-top:${isModal ? '0' : '12px'};">
+            <span class="badge badge-green">MONEY SAVE (365 Days)</span>
+            <h2 style="font-size:22px; font-weight:900; margin-top:8px;">${isModal ? 'Create New Saving Goal' : 'Start Your Saving Plan'}</h2>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Choose a structured plan to save effortlessly</p>
+          </div>
+
+          <div class="card stack-sm">
+            ${!isModal ? `
+              <div>
+                <label class="field-label">Your Name (for Certificates)</label>
+                <input type="text" id="obName" class="input" placeholder="AAYAN SHAIKH" value="${escapeHtml(state.userName)}" />
+              </div>
+            ` : `
+              <div>
+                <label class="field-label">Goal Name</label>
+                <input type="text" id="obGoalTitle" class="input" placeholder="e.g. New Phone / Emergency Fund" />
+              </div>
+            `}
+
+            <div>
+              <label class="field-label">Start Date</label>
+              <input type="date" id="obStartDate" class="input" value="${today}" />
+            </div>
+
+            <div>
+              <label class="field-label">Select Saving Plan</label>
+              <div class="stack-sm" id="planOptions">
+                <div class="plan-option selected" data-plan="low_to_high" onclick="selectPlanOption(this)">
+                  <div style="font-size:13px; font-weight:800;">📈 Low-to-High (₹1 → ₹365)</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Total ₹66,795 in 365 days</div>
+                </div>
+                <div class="plan-option" data-plan="high_to_low" onclick="selectPlanOption(this)">
+                  <div style="font-size:13px; font-weight:800;">📉 High-to-Low (₹365 → ₹1)</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Start heavy, finish easy (₹66,795)</div>
+                </div>
+                <div class="plan-option" data-plan="random" onclick="selectPlanOption(this)">
+                  <div style="font-size:13px; font-weight:800;">🎲 Random Shuffle (₹1–₹365)</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Shuffled daily amounts, total ₹66,795</div>
+                </div>
+                <div class="plan-option" data-plan="bundle" onclick="selectPlanOption(this)">
+                  <div style="font-size:13px; font-weight:800;">📦 Weekly / Monthly Bundles</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Save combined weekly or monthly totals</div>
+                </div>
+                <div class="plan-option" data-plan="custom" onclick="selectPlanOption(this)">
+                  <div style="font-size:13px; font-weight:800;">🎯 Custom Goal</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Set your own Target ₹ &amp; Days</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="bundleExtra" class="hidden">
+              <label class="field-label">Bundle Frequency</label>
+              <select id="obBundleFreq" class="select">
+                <option value="weekly">Weekly Bundles (53 Weeks)</option>
+                <option value="monthly">Monthly Bundles (12 Months)</option>
+              </select>
+            </div>
+
+            <div id="customExtra" class="hidden grid-2">
+              <div>
+                <label class="field-label">Target Amount (₹)</label>
+                <input type="number" id="obCustomTarget" class="input" value="25000" min="100" />
+              </div>
+              <div>
+                <label class="field-label">Total Days</label>
+                <input type="number" id="obCustomDays" class="input" value="365" min="12" max="365" />
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" style="margin-top:6px;" onclick="submitOnboarding(${isModal})">
+              ${isModal ? 'Create Goal' : 'Start Saving Journey →'}
+            </button>
+            ${isModal ? `<button type="button" class="btn btn-soft btn-block" onclick="closeModal()">Cancel</button>` : ''}
+          </div>
+        </div>`;
+
+      if (isModal) openModal(html);
+      else document.getElementById('mainContent').innerHTML = html;
+    }
+
+    function selectPlanOption(el) {
+      document.querySelectorAll('#planOptions .plan-option').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      chosenPlanType = el.dataset.plan;
+      document.getElementById('bundleExtra').classList.toggle('hidden', chosenPlanType !== 'bundle');
+      document.getElementById('customExtra').classList.toggle('hidden', chosenPlanType !== 'custom');
+    }
+
+    function submitOnboarding(isModal) {
+      if (!isModal) {
+        state.userName = document.getElementById('obName').value.trim() || 'AAYAN SHAIKH';
+      }
+      const startDate = document.getElementById('obStartDate').value || todayISO();
+      const titleInput = document.getElementById('obGoalTitle');
+      const planLabels = {
+        low_to_high: '365 Days (Low→High)',
+        high_to_low: '365 Days (High→Low)',
+        random: '365 Random Shuffle',
+        bundle: '365 Bundle Plan',
+        custom: 'Custom Goal'
+      };
+      const goal = createGoal({
+        name: (titleInput && titleInput.value.trim()) ? titleInput.value.trim() : planLabels[chosenPlanType],
+        planType: chosenPlanType,
+        startDate,
+        bundleFreq: document.getElementById('obBundleFreq')?.value || 'weekly',
+        customTarget: document.getElementById('obCustomTarget')?.value || 25000,
+        customDays: document.getElementById('obCustomDays')?.value || 365
+      });
+
+      state.goals.push(goal);
+      state.activeGoalId = goal.id;
+      calCursor = parseISO(startDate);
+      saveState();
+      if (isModal) closeModal();
+      renderApp();
+      showToast('Saving goal created!');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1: HOME DASHBOARD
+    // -------------------------------------------------------------------------
+    function renderHome() {
+      const goal = getActiveGoal();
+      const st = getGoalStats(goal);
+      const today = todayISO();
+      const activeWd = goal.withdrawals.find(w => w.remaining > 0);
+      const nextPending = goal.items.find(it => !it.done);
+
+      let recoveryBanner = '';
+      if (activeWd) {
+        recoveryBanner = `
+          <div class="card stack-sm" style="border-color:var(--danger); background:var(--danger-soft);">
+            <div class="row">
+              <span class="badge badge-red">⚠️ WITHDRAWAL RECOVERY PENDING</span>
+              <span style="font-size:11px; font-weight:800; color:var(--danger);">${activeWd.autoCover ? '3-Mo Auto-Cover ON' : 'Action Needed'}</span>
+            </div>
+            <div style="font-size:13px; font-weight:800;">
+              Pending Recovery: ${fmtINR(activeWd.remaining)} (Month ${activeWd.monthNum} &amp; Yearly Cert locked)
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-danger btn-sm btn-block" onclick="repayWithdrawalAll('${activeWd.id}')">Repay All Now</button>
+              <button type="button" class="btn btn-accent btn-sm btn-block" onclick="enableAutoCover('${activeWd.id}')">${activeWd.autoCover ? 'Auto-Cover Active ✓' : '3-Month Auto-Cover'}</button>
+            </div>
+          </div>`;
+      }
+
+      const nextIsFuture = nextPending ? isFutureDate(nextPending.date) : false;
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack">
+          <div class="card hero-card">
+            <div class="row">
+              <span style="font-size:11px; font-weight:700; color:#94A3B8; letter-spacing:0.6px;">TOTAL SAVED (${escapeHtml(state.userName)})</span>
+              <span class="badge badge-green">${st.pct}%</span>
+            </div>
+            <div class="hero-amount">${fmtINR(st.netSaved)}</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${st.pct}%;"></div></div>
+            <div class="grid-3" style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1);">
+              <div><div class="hero-stat-label">Remaining</div><div class="hero-stat-val" style="color:#FBBF24;">${fmtINR(st.remaining)}</div></div>
+              <div><div class="hero-stat-label">Completed</div><div class="hero-stat-val">${st.doneCount}/${st.totalCount}</div></div>
+              <div><div class="hero-stat-label">Streak</div><div class="hero-stat-val">🔥 ${st.streak}d</div></div>
+            </div>
+            <div class="grid-2" style="margin-top:10px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.12);">
+              <div style="font-size:11px; color:#CBD5E1;">💵 Cash: <strong>${fmtINR(st.cashSaved)}</strong></div>
+              <div style="font-size:11px; color:#CBD5E1; text-align:right;">📱 Online: <strong>${fmtINR(st.onlineSaved)}</strong></div>
+            </div>
+          </div>
+
+          ${recoveryBanner}
+
+          ${nextPending ? `
+            <div class="card stack-sm" style="border-color:var(--primary);">
+              <div class="row">
+                <div>
+                  <span class="badge ${nextIsFuture ? 'badge-amber' : 'badge-green'}">${nextIsFuture ? 'UPCOMING SCHEDULED ENTRY' : 'NEXT SAVING ENTRY'}</span>
+                  <div style="font-size:17px; font-weight:900; margin-top:4px;">${escapeHtml(nextPending.label)} • ${fmtINR(nextPending.amount)}</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Month ${nextPending.monthNum} • Scheduled: ${fmtDate(nextPending.date)}</div>
+                </div>
+                <button type="button" class="btn ${nextIsFuture ? 'btn-soft' : 'btn-primary'} btn-sm" onclick="handleDayTap(${nextPending.id})">
+                  ${nextIsFuture ? '🔒 ' + fmtShortDate(nextPending.date) : 'Save Now ✓'}
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="card" style="text-align:center; border-color:var(--accent);">
+              <div style="font-size:28px;">🎉</div>
+              <div style="font-size:16px; font-weight:900; margin-top:4px;">Goal 100% Completed!</div>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Open the Certs tab to download your Yearly Certificate.</p>
+            </div>
+          `}
+
+          <div class="card stack-sm">
+            <div class="row">
+              <div style="font-size:14px; font-weight:900;">Quick Preview (Upcoming Days)</div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="setTab('grid')">View All →</button>
+            </div>
+            <div class="day-grid">
+              ${goal.items.slice(0, 12).map(it => {
+                const future = !it.done && isFutureDate(it.date);
+                return `
+                  <button type="button" class="day-tile ${it.done ? 'done' : ''} ${it.date === today ? 'today' : ''} ${future ? 'locked-future' : ''}" onclick="handleDayTap(${it.id})">
+                    <span class="tile-day">${escapeHtml(it.label)}</span>
+                    <span class="tile-amt">${fmtINR(it.amount)}</span>
+                    <span class="tile-tag">${it.done ? '✓ ' + escapeHtml(it.tag) : (future ? '🔒 ' + fmtShortDate(it.date) : 'M' + it.monthNum)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2: MONTHS (GRID VIEW + CALENDAR VIEW WITH MONTHLY SAVED TOTAL)
+    // -------------------------------------------------------------------------
+    function renderGridTab() {
+      const goal = getActiveGoal();
+      const today = todayISO();
+
+      if (monthsViewMode === 'calendar') {
+        renderCalendarSection(goal, today);
+        return;
+      }
+
+      let filtered = goal.items;
+      if (selectedMonthIdx > 0) {
+        filtered = filtered.filter(it => it.monthNum === selectedMonthIdx);
+      }
+      if (gridFilter === 'pending') filtered = filtered.filter(it => !it.done);
+      else if (gridFilter === 'done') filtered = filtered.filter(it => it.done);
+
+      const monthChips = [`<button type="button" class="chip-btn ${selectedMonthIdx === 0 ? 'active' : ''}" onclick="setMonthFilter(0)">All Months</button>`];
+      for (let m = 1; m <= 12; m++) {
+        monthChips.push(`<button type="button" class="chip-btn ${selectedMonthIdx === m ? 'active' : ''}" onclick="setMonthFilter(${m})">Month ${m}</button>`);
+      }
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack">
+          <div class="segmented-2">
+            <button type="button" class="seg-btn active" onclick="setMonthsViewMode('grid')">📋 Day Grid</button>
+            <button type="button" class="seg-btn" onclick="setMonthsViewMode('calendar')">📅 Calendar View</button>
+          </div>
+
+          <div class="chip-scroll">${monthChips.join('')}</div>
+
+          <div class="segmented">
+            <button type="button" class="seg-btn ${gridFilter === 'all' ? 'active' : ''}" onclick="setGridFilter('all')">All</button>
+            <button type="button" class="seg-btn ${gridFilter === 'pending' ? 'active' : ''}" onclick="setGridFilter('pending')">Pending</button>
+            <button type="button" class="seg-btn ${gridFilter === 'done' ? 'active' : ''}" onclick="setGridFilter('done')">Done</button>
+          </div>
+
+          ${!filtered.length ? `
+            <div class="card" style="text-align:center; padding:28px 16px;">
+              <div style="font-size:28px;">✨</div>
+              <div style="font-size:14px; font-weight:800; margin-top:6px;">No entries match this filter.</div>
+            </div>
+          ` : `
+            <div class="day-grid">
+              ${filtered.map(it => {
+                const future = !it.done && isFutureDate(it.date);
+                return `
+                  <button type="button" class="day-tile ${it.done ? 'done' : ''} ${it.date === today ? 'today' : ''} ${future ? 'locked-future' : ''}" onclick="handleDayTap(${it.id})">
+                    <span class="tile-day">${escapeHtml(it.label)}</span>
+                    <span class="tile-amt">${fmtINR(it.amount)}</span>
+                    <span class="tile-tag">${it.done ? '✓ ' + escapeHtml(it.tag) : (future ? '🔒 ' + fmtShortDate(it.date) : fmtShortDate(it.date))}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>`;
+    }
+
+    function renderCalendarSection(goal, today) {
+      const year = calCursor.getFullYear();
+      const month = calCursor.getMonth();
+      const monthTitle = calCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const byDate = {};
+      for (const it of goal.items) {
+        if (it.date) byDate[it.date] = it;
+      }
+
+      let monthSavedTotal = 0;
+      let monthTargetTotal = 0;
+      for (const it of goal.items) {
+        if (it.date && it.date.startsWith(monthPrefix)) {
+          monthTargetTotal += it.amount;
+        }
+        if (it.done) {
+          const effDate = it.doneDate || it.date;
+          if (effDate && effDate.startsWith(monthPrefix)) {
+            monthSavedTotal += it.amount;
+          }
+        }
+      }
+
+      let cellsHtml = '';
+      for (let b = 0; b < firstDayIndex; b++) {
+        cellsHtml += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+        const it = byDate[iso];
+        const isToday = iso === today;
+        const future = isFutureDate(iso);
+
+        if (it) {
+          cellsHtml += `
+            <button type="button" class="cal-cell ${it.done ? 'done' : ''} ${isToday ? 'today' : ''} ${!it.done && future ? 'locked-future' : ''}" onclick="handleDayTap(${it.id})">
+              <span class="cal-num">${d}</span>
+              <span class="cal-amt">${fmtINR(it.amount)}</span>
+              <span class="cal-status">${it.done ? '✓ Saved' : (future ? '🔒' : 'Due')}</span>
+            </button>`;
+        } else {
+          cellsHtml += `
+            <div class="cal-cell ${isToday ? 'today' : ''}" style="cursor:default; opacity:0.65;">
+              <span class="cal-num">${d}</span>
+              <span class="cal-amt" style="color:var(--text-muted);">—</span>
+              <span class="cal-status"></span>
+            </div>`;
+        }
+      }
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack">
+          <div class="segmented-2">
+            <button type="button" class="seg-btn" onclick="setMonthsViewMode('grid')">📋 Day Grid</button>
+            <button type="button" class="seg-btn active" onclick="setMonthsViewMode('calendar')">📅 Calendar View</button>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <button type="button" class="btn btn-soft btn-sm" onclick="shiftCalMonth(-1)">◀</button>
+              <div style="text-align:center;">
+                <div style="font-size:15px; font-weight:900;">${monthTitle}</div>
+                <div style="font-size:11px; color:var(--text-muted); font-weight:700;">Plan Target: ${fmtINR(monthTargetTotal)}</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="shiftCalMonth(1)">▶</button>
+            </div>
+
+            <div class="cal-summary-box">
+              <span style="font-size:12px; font-weight:800; color:var(--text-muted);">Total Saved in ${monthTitle}:</span>
+              <span style="font-size:15px; font-weight:900; color:var(--primary);">${fmtINR(monthSavedTotal)}</span>
+            </div>
+
+            <div class="cal-weekdays">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="cal-grid">${cellsHtml}</div>
+
+            <div style="font-size:11px; color:var(--text-muted); text-align:center; padding-top:4px;">
+              Saved entries are permanent • Tap today or past date to save
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function setMonthsViewMode(mode) {
+      monthsViewMode = mode;
+      if (mode === 'calendar') calCursor = new Date();
+      renderGridTab();
+    }
+
+    function shiftCalMonth(delta) {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderGridTab();
+    }
+
+    function setMonthFilter(m) {
+      selectedMonthIdx = m;
+      renderGridTab();
+    }
+
+    function setGridFilter(f) {
+      gridFilter = f;
+      renderGridTab();
+    }
+
+    // -------------------------------------------------------------------------
+    // DAILY TAP HANDLER (NO UNTICK, NO FUTURE DATES, 24H AD LIMIT)
+    // -------------------------------------------------------------------------
+    function handleDayTap(itemId) {
+      const goal = getActiveGoal();
+      const it = goal.items.find(x => x.id === itemId);
+      if (!it) return;
+
+      if (it.done) {
+        showToast(`${escapeHtml(it.label)} (${fmtINR(it.amount)}) is already saved and locked.`);
+        return;
+      }
+
+      if (isFutureDate(it.date)) {
+        showToast(`Locked until ${fmtDate(it.date)}. Only today or past dates can be saved.`);
+        return;
+      }
+
+      const def = state.settings.defaultTag || 'Cash';
+      openModal(`
+        <div class="stack-sm">
+          <div style="font-size:16px; font-weight:900;">Save ${escapeHtml(it.label)} — ${fmtINR(it.amount)}</div>
+          <p style="font-size:12px; color:var(--text-muted);">Month ${it.monthNum} • Date: ${fmtDate(it.date)} • Once saved, it cannot be unticked.</p>
+          <label class="field-label" style="margin-top:4px;">Select Tag (Default: ${def})</label>
+          <div class="grid-3">
+            <button type="button" class="btn btn-sm ${def === 'Cash' ? 'btn-primary' : 'btn-soft'}" onclick="confirmTick(${it.id}, 'Cash')">💵 Cash</button>
+            <button type="button" class="btn btn-sm ${def === 'Online' ? 'btn-primary' : 'btn-soft'}" onclick="confirmTick(${it.id}, 'Online')">📱 Online</button>
+            <button type="button" class="btn btn-sm ${def === 'Both' ? 'btn-primary' : 'btn-soft'}" onclick="confirmTick(${it.id}, 'Both')">⚡ Both</button>
+          </div>
+          <button type="button" class="btn btn-soft btn-block" onclick="closeModal()">Cancel</button>
+        </div>`);
+    }
+
+    function confirmTick(itemId, tag) {
+      const goal = getActiveGoal();
+      const it = goal.items.find(x => x.id === itemId);
+      if (!it || it.done) return;
+
+      if (isFutureDate(it.date)) {
+        showToast(`Locked until ${fmtDate(it.date)}`);
+        return;
+      }
+
+      it.done = true;
+      it.doneDate = todayISO();
+      it.tag = tag;
+
+      let coveredMsg = '';
+      let remainingSavings = it.amount;
+      const today = todayISO();
+      for (const w of goal.withdrawals) {
+        if (w.remaining > 0 && w.autoCover && remainingSavings > 0) {
+          if (daysBetween(w.date, today) <= 92) {
+            const deduct = Math.min(w.remaining, remainingSavings);
+            w.remaining -= deduct;
+            remainingSavings -= deduct;
+            if (w.remaining === 0) {
+              w.repaidDate = today;
+              coveredMsg = ' • Withdrawal fully auto-covered!';
+            } else {
+              coveredMsg = ` • ${fmtINR(deduct)} applied to recovery`;
+            }
+          }
+        }
+      }
+
+      saveState();
+      closeModal();
+      renderApp();
+
+      triggerDailySaveAdOncePer24h();
+      showToast(`Saved ${fmtINR(it.amount)} (${tag})${coveredMsg}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 3: WITHDRAWAL & ADDING REPAYMENT AMOUNT TO END / LATER DAYS
+    // -------------------------------------------------------------------------
+    function renderWithdrawTab() {
+      const goal = getActiveGoal();
+      const st = getGoalStats(goal);
+      const currentMonthNum = goal.items.find(it => !it.done)?.monthNum || 1;
+      const pendingDaysCount = goal.items.filter(it => !it.done).length;
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack">
+          <div class="card stack-sm">
+            <div class="row">
+              <div>
+                <div style="font-size:15px; font-weight:900; color:var(--danger);">Record Emergency Withdrawal</div>
+                <div style="font-size:11px; color:var(--text-muted);">Available Balance: <strong>${fmtINR(st.netSaved)}</strong></div>
+              </div>
+              <span class="badge badge-red">Recovery Rule</span>
+            </div>
+            <div>
+              <label class="field-label">Withdrawal Amount (₹)</label>
+              <input type="number" id="wdAmount" class="input" placeholder="e.g. 500" min="1" />
+            </div>
+            <div>
+              <label class="field-label">Affected Month (Locks Certificate Until Recovered)</label>
+              <select id="wdMonth" class="select">
+                ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === currentMonthNum ? 'selected' : ''}>Month ${i + 1}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Where to Add Withdrawal Amount Back?</label>
+              <select id="wdAddTarget" class="select">
+                <option value="last_day">Add Full Amount to Last Day (${pendingDaysCount} pending days available)</option>
+                <option value="end_days">Split &amp; Add Across Last 10 Pending Days</option>
+                <option value="none">Track Only (Do Not Add to Future Days)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Reason / Note</label>
+              <input type="text" id="wdNote" class="input" placeholder="e.g. Medical or urgent expense" />
+            </div>
+            <button type="button" class="btn btn-danger btn-block" onclick="submitWithdrawal()">Record Withdrawal</button>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <div style="font-size:15px; font-weight:900;">Withdrawal &amp; Recovery History</div>
+              <span class="badge badge-amber">${goal.withdrawals.length}</span>
+            </div>
+            ${!goal.withdrawals.length ? `
+              <div style="text-align:center; padding:20px 10px; font-size:12px; color:var(--text-muted);">No withdrawals recorded. Great discipline!</div>
+            ` : goal.withdrawals.map(w => `
+              <div class="card stack-sm" style="background:var(--card-2); box-shadow:none; padding:12px;">
+                <div class="row">
+                  <div>
+                    <div style="font-size:14px; font-weight:900; color:${w.remaining > 0 ? 'var(--danger)' : 'var(--primary)'};">
+                      ${fmtINR(w.amount)} ${w.remaining > 0 ? `(Pending: ${fmtINR(w.remaining)})` : '✓ Recovered'}
+                    </div>
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                      Month ${w.monthNum} • ${fmtDate(w.date)} • ${escapeHtml(w.note)}
+                    </div>
+                  </div>
+                </div>
+                ${w.remaining > 0 ? `
+                  <div class="grid-2">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="repayWithdrawalAll('${w.id}')">Repay All Now</button>
+                    <button type="button" class="btn btn-accent btn-sm" onclick="enableAutoCover('${w.id}')">${w.autoCover ? 'Auto-Cover ON ✓' : '3-Mo Auto-Cover'}</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    function addAmountToEndDays(goal, amount, mode) {
+      if (mode === 'none' || amount <= 0) return 0;
+      const pendingItems = goal.items.filter(it => !it.done);
+      if (!pendingItems.length) return 0;
+
+      if (mode === 'last_day') {
+        const lastIt = pendingItems[pendingItems.length - 1];
+        lastIt.amount += amount;
+        goal.targetAmount += amount;
+        return 1;
+      }
+
+      if (mode === 'end_days') {
+        const slice = pendingItems.slice(-10);
+        const count = slice.length;
+        const base = Math.floor(amount / count);
+        const rem = amount - base * count;
+        slice.forEach((it, idx) => {
+          const addVal = base + (idx === count - 1 ? rem : 0);
+          it.amount += addVal;
+        });
+        goal.targetAmount += amount;
+        return count;
+      }
+
+      return 0;
+    }
+
+    function submitWithdrawal() {
+      const goal = getActiveGoal();
+      const st = getGoalStats(goal);
+      const amt = Math.round(Number(document.getElementById('wdAmount').value) || 0);
+      const monthNum = Number(document.getElementById('wdMonth').value) || 1;
+      const addTarget = document.getElementById('wdAddTarget').value || 'last_day';
+      const note = document.getElementById('wdNote').value.trim() || 'Emergency withdrawal';
+
+      if (amt <= 0) { showToast('Enter a valid withdrawal amount.'); return; }
+      if (amt > st.netSaved) { showToast('Amount exceeds your net saved balance.'); return; }
+
+      const updatedDays = addAmountToEndDays(goal, amt, addTarget);
+
+      goal.withdrawals.unshift({
+        id: 'wd_' + Date.now(),
+        date: todayISO(),
+        amount: amt,
+        remaining: amt,
+        monthNum,
+        note,
+        autoCover: false,
+        repaidDate: null
+      });
+
+      saveState();
+      renderWithdrawTab();
+      const extraText = updatedDays > 0 ? ` Added ${fmtINR(amt)} to ${updatedDays} end day(s).` : '';
+      showToast(`Recorded ${fmtINR(amt)} withdrawal.${extraText}`);
+    }
+
+    function repayWithdrawalAll(wId) {
+      const goal = getActiveGoal();
+      const w = goal.withdrawals.find(x => x.id === wId);
+      if (!w) return;
+      w.remaining = 0;
+      w.repaidDate = todayISO();
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Withdrawal of ${fmtINR(w.amount)} fully repaid! Certificates unlocked.`);
+    }
+
+    function enableAutoCover(wId) {
+      const goal = getActiveGoal();
+      const w = goal.withdrawals.find(x => x.id === wId);
+      if (!w) return;
+      w.autoCover = true;
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('3-Month Auto-Cover enabled! Future daily savings will automatically cover this balance.');
+    }
+
+    function checkRecoveryPopup() {
+      if (recoveryPopupShown || !state.goals.length) return;
+      const goal = getActiveGoal();
+      if (!goal) return;
+      const today = todayISO();
+      const pending = goal.withdrawals.find(w => w.remaining > 0 && w.date < today);
+      if (!pending) return;
+
+      recoveryPopupShown = true;
+      openModal(`
+        <div class="stack-sm">
+          <span class="badge badge-red">🔔 WITHDRAWAL RECOVERY REMINDER</span>
+          <div style="font-size:17px; font-weight:900;">Pending Recovery: ${fmtINR(pending.remaining)}</div>
+          <p style="font-size:13px; color:var(--text-muted); line-height:1.45;">
+            Withdrawn on <strong>${fmtDate(pending.date)}</strong> (${escapeHtml(pending.note)}).
+            Month ${pending.monthNum} Certificate and Yearly Certificate stay locked until recovered.
+          </p>
+          <button type="button" class="btn btn-primary btn-block" onclick="repayWithdrawalAll('${pending.id}')">Repay All At Once (${fmtINR(pending.remaining)})</button>
+          <button type="button" class="btn btn-accent btn-block" onclick="enableAutoCover('${pending.id}')">Enable 3-Month Auto-Cover Rule</button>
+          <button type="button" class="btn btn-soft btn-block" onclick="closeModal()">Later</button>
+        </div>`);
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 4: CERTIFICATES (AD SMARTLINK ON VIEW + DOWNLOAD)
+    // -------------------------------------------------------------------------
+    function getMonthlyCertData(goal) {
+      const list = [];
+      for (let m = 1; m <= 12; m++) {
+        const items = goal.items.filter(it => it.monthNum === m);
+        const doneItems = items.filter(it => it.done);
+        const saved = doneItems.reduce((s, x) => s + x.amount, 0);
+        const hasUnpaidWd = goal.withdrawals.some(w => w.remaining > 0 && w.monthNum === m);
+        const prevUnlocked = m === 1 ? true : list[m - 2].unlocked;
+        const unlocked = prevUnlocked && items.length > 0 && doneItems.length === items.length && !hasUnpaidWd;
+        const startDate = items[0]?.date || goal.startDate;
+        const endDate = items[items.length - 1]?.date || goal.endDate;
+        list.push({
+          monthNum: m,
+          totalDays: items.length,
+          doneDays: doneItems.length,
+          saved,
+          hasUnpaidWd,
+          unlocked,
+          dateRange: `${fmtShortDate(startDate)} – ${fmtShortDate(endDate)}`
+        });
+      }
+      return list;
+    }
+
+    function renderCertsTab() {
+      const goal = getActiveGoal();
+      const st = getGoalStats(goal);
+      const months = getMonthlyCertData(goal);
+      const unlockedCount = months.filter(m => m.unlocked).length;
+      const anyUnpaidWd = goal.withdrawals.some(w => w.remaining > 0);
+      const yearlyUnlocked = st.doneCount === st.totalCount && st.totalCount > 0 && !anyUnpaidWd;
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack">
+          <div class="card stack-sm" style="border-color:${yearlyUnlocked ? 'var(--accent)' : 'var(--border)'};">
+            <div class="row">
+              <div>
+                <span class="badge ${yearlyUnlocked ? 'badge-amber' : 'badge-red'}">GRAND YEARLY CERTIFICATE</span>
+                <div style="font-size:16px; font-weight:900; margin-top:4px;">${escapeHtml(goal.name)}</div>
+              </div>
+              <span style="font-size:24px;">${yearlyUnlocked ? '🏆' : '🔒'}</span>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted);">
+              ${anyUnpaidWd
+                ? 'Locked: Clear all pending withdrawal recoveries to unlock.'
+                : (yearlyUnlocked
+                  ? 'Congratulations! All days completed. View & download your official Yearly PNG Certificate.'
+                  : `Progress: ${st.doneCount}/${st.totalCount} days (${st.pct}%). Complete 100% to unlock.`)}
+            </p>
+            <button type="button" class="btn ${yearlyUnlocked ? 'btn-accent' : 'btn-soft'} btn-block btn-sm"
+              ${yearlyUnlocked ? `onclick="openCertModal('yearly', 0)"` : 'disabled'}>
+              ${yearlyUnlocked ? 'View &amp; Download Yearly PNG' : 'Locked'}
+            </button>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <div>
+                <span class="badge badge-green">12 MONTHLY CERTIFICATES</span>
+                <div style="font-size:15px; font-weight:900; margin-top:4px;">Month 1 to Month 12</div>
+              </div>
+              <span class="badge badge-amber">${unlockedCount}/12 Unlocked</span>
+            </div>
+            <div class="stack-sm">
+              ${months.map(mc => `
+                <div class="cert-row ${mc.unlocked ? 'unlocked' : (mc.hasUnpaidWd ? 'blocked' : '')}">
+                  <div style="min-width:0;">
+                    <div style="font-size:13px; font-weight:900;">Month ${mc.monthNum} Certificate</div>
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                      ${mc.hasUnpaidWd
+                        ? 'Locked: Pending withdrawal in Month ' + mc.monthNum
+                        : `${mc.doneDays}/${mc.totalDays} days • Saved ${fmtINR(mc.saved)}`}
+                    </div>
+                  </div>
+                  ${mc.unlocked ? `
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openCertModal('monthly', ${mc.monthNum})">
+                      View &amp; Download PNG
+                    </button>
+                  ` : `<span style="font-size:16px; opacity:0.65;">🔒</span>`}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function openCertModal(type, monthNum) {
+      const goal = getActiveGoal();
+      const st = getGoalStats(goal);
+      const userName = (state.userName || 'AAYAN SHAIKH').toUpperCase();
+
+      let title = 'YEARLY ACHIEVEMENT CERTIFICATE';
+      let subtitle = 'MONEY SAVE (365 Days)';
+      let amountStr = fmtINR(st.netSaved);
+      let daysStr = `${st.doneCount} / ${st.totalCount} Days Completed`;
+      let rangeStr = `${fmtDate(goal.startDate)} – ${fmtDate(goal.endDate)}`;
+      let accent = '#F59E0B';
+
+      if (type === 'monthly') {
+        const mc = getMonthlyCertData(goal).find(x => x.monthNum === monthNum);
+        if (!mc || !mc.unlocked) return;
+        title = `MONTH ${monthNum} ACHIEVEMENT CERTIFICATE`;
+        amountStr = fmtINR(mc.saved);
+        daysStr = `${mc.doneDays} / ${mc.totalDays} Days Completed`;
+        rangeStr = mc.dateRange;
+        accent = '#10B981';
+      }
+
+      const viewAdUrl = type === 'monthly' ? activeAds.monthlyCertUrl : activeAds.yearlyCertUrl;
+      triggerSmartlink(viewAdUrl);
+
+      openModal(`
+        <div class="stack-sm">
+          <div class="row">
+            <div style="font-size:15px; font-weight:900;">${type === 'monthly' ? 'Month ' + monthNum : 'Yearly'} Certificate</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <canvas id="certCanvas" width="960" height="640" class="cert-preview"></canvas>
+          <button type="button" class="btn ${type === 'monthly' ? 'btn-primary' : 'btn-accent'} btn-block" onclick="downloadCertPNG('${type}', ${monthNum})">
+            ⬇️ Download PNG Certificate
+          </button>
+        </div>`);
+
+      const canvas = document.getElementById('certCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 960, 640);
+      grad.addColorStop(0, '#0F172A');
+      grad.addColorStop(1, '#064E3B');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 640);
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(26, 26, 908, 588);
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, 876, 556);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 22px Arial, sans-serif';
+      ctx.fillText(subtitle, 480, 98);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 38px Arial, sans-serif';
+      ctx.fillText(title, 480, 156);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '19px Arial, sans-serif';
+      ctx.fillText('PROUDLY PRESENTED TO', 480, 214);
+
+      ctx.fillStyle = '#F59E0B';
+      ctx.font = 'bold 48px Arial, sans-serif';
+      ctx.fillText(userName, 480, 278);
+
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = 'bold 24px Arial, sans-serif';
+      ctx.fillText(`Total Saved: ${amountStr}  •  ${daysStr}`, 480, 342);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '18px Arial, sans-serif';
+      ctx.fillText(`Date Range: ${rangeStr}  •  Goal: ${goal.name}`, 480, 382);
+
+      ctx.beginPath();
+      ctx.arc(480, 484, 54, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 14px Arial, sans-serif';
+      ctx.fillText('VERIFIED BY', 480, 478);
+      ctx.fillStyle = '#F59E0B';
+      ctx.font = 'bold 13px Arial, sans-serif';
+      ctx.fillText('AAYAN SHAIKH', 480, 498);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = 'bold 13px Arial, sans-serif';
+      ctx.fillText('MONEY SAVE • Developed by AAYAN SHAIKH', 480, 574);
+    }
+
+    function downloadCertPNG(type, monthNum) {
+      const canvas = document.getElementById('certCanvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      const label = type === 'monthly' ? `MONTH-${monthNum}` : 'YEARLY-365';
+      a.download = `MONEY-SAVE-${label}-${(state.userName || 'AAYAN-SHAIKH').replace(/\s+/g, '-')}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+
+      const adUrl = type === 'monthly' ? activeAds.monthlyCertUrl : activeAds.yearlyCertUrl;
+      triggerSmartlink(adUrl);
+      showToast(`${type === 'monthly' ? 'Monthly' : 'Yearly'} Certificate PNG downloaded!`);
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 5: SETTINGS TAB
+    // -------------------------------------------------------------------------
+    function renderSettingsTab() {
+      const s = state.settings;
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack">
+          ${renderProfileProgressCard()}
+          <div class="card stack-sm">
+            <div style="font-size:15px; font-weight:900;">Appearance &amp; Defaults</div>
+            <div>
+              <label class="field-label">Your Name (on Certificates)</label>
+              <div class="row">
+                <input type="text" id="setUserName" class="input" value="${escapeHtml(state.userName)}" placeholder="AAYAN SHAIKH" />
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveUserName()">Save</button>
+              </div>
+            </div>
+            <div class="row" style="padding-top:8px; border-top:1px solid var(--border);">
+              <div>
+                <div style="font-size:13px; font-weight:800;">Dark Mode</div>
+                <div style="font-size:11px; color:var(--text-muted);">Toggle Light / Dark theme</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${s.darkMode ? 'checked' : ''} onchange="toggleDarkMode(this.checked)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="row" style="padding-top:8px; border-top:1px solid var(--border);">
+              <div>
+                <div style="font-size:13px; font-weight:800;">Default Payment Tag</div>
+                <div style="font-size:11px; color:var(--text-muted);">Pre-selected tag on saving</div>
+              </div>
+              <select class="select" style="width:auto; padding:8px 12px;" onchange="saveDefaultTag(this.value)">
+                <option value="Cash" ${s.defaultTag === 'Cash' ? 'selected' : ''}>💵 Cash</option>
+                <option value="Online" ${s.defaultTag === 'Online' ? 'selected' : ''}>📱 Online</option>
+                <option value="Both" ${s.defaultTag === 'Both' ? 'selected' : ''}>⚡ Both</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <div>
+                <div style="font-size:15px; font-weight:900;">Daily Reminder</div>
+                <div style="font-size:11px; color:var(--text-muted);">Local notification &amp; sound alert</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${s.reminderEnabled ? 'checked' : ''} onchange="toggleReminder(this.checked)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div>
+              <label class="field-label">Reminder Time</label>
+              <input type="time" class="input" value="${s.reminderTime}" onchange="saveReminderTime(this.value)" />
+            </div>
+            <button type="button" class="btn btn-soft btn-sm btn-block" onclick="testReminderNotification()">🔔 Test Reminder Alert</button>
+          </div>
+
+          <div class="card stack-sm">
+            <div style="font-size:15px; font-weight:900;">Goals &amp; Data</div>
+            <button type="button" class="btn btn-primary btn-block btn-sm" onclick="renderOnboarding(true)">🎯 Create New Saving Goal</button>
+            <div class="grid-2">
+              <button type="button" class="btn btn-danger btn-sm" onclick="confirmResetModal('goal')">Reset Current Goal</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="confirmResetModal('all')">Reset All Data</button>
+            </div>
+          </div>
+
+          <div style="text-align:center; font-size:11px; color:var(--text-muted); padding:6px 0;">
+            MONEY SAVE • Developed by <strong>AAYAN SHAIKH</strong>
+          </div>
+        </div>`;
+    }
+
+    function saveUserName() {
+      const nm = document.getElementById('setUserName').value.trim() || 'AAYAN SHAIKH';
+      state.userName = nm;
+      if (userProfile) userProfile.name = nm;
+      saveState();
+      renderSettingsTab();
+      showToast('User name saved!');
+    }
+
+    function toggleDarkMode(val) {
+      state.settings.darkMode = val;
+      saveState();
+      applyTheme();
+    }
+
+    function saveDefaultTag(val) {
+      state.settings.defaultTag = val;
+      saveState();
+      showToast('Default tag set to ' + val);
+    }
+
+    function toggleReminder(val) {
+      state.settings.reminderEnabled = val;
+      saveState();
+      if (val && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+      showToast(val ? 'Daily Reminder Enabled' : 'Daily Reminder Disabled');
+    }
+
+    function saveReminderTime(val) {
+      state.settings.reminderTime = val;
+      saveState();
+      showToast('Reminder time set to ' + val);
+    }
+
+    function testReminderNotification() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.42);
+      } catch (e) {}
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('MONEY SAVE (365 Days)', { body: "Time to complete today's saving!" });
+      }
+      showToast('🔔 Daily Reminder Alert Triggered!');
+    }
+
+    function confirmResetModal(scope) {
+      openModal(`
+        <div class="stack-sm">
+          <div style="font-size:16px; font-weight:900; color:var(--danger);">${scope === 'all' ? 'Reset All App Data?' : 'Reset Current Goal?'}</div>
+          <p style="font-size:12px; color:var(--text-muted);">This action cannot be undone.</p>
+          <div class="grid-2">
+            <button type="button" class="btn btn-soft" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-danger" onclick="executeReset('${scope}')">Confirm Reset</button>
+          </div>
+        </div>`);
+    }
+
+    function executeReset(scope) {
+      if (scope === 'all') {
+        localStorage.removeItem(STORAGE_KEY);
+        LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+        state = {
+          userName: (userProfile && userProfile.name) ? userProfile.name : 'AAYAN SHAIKH',
+          activeGoalId: null,
+          lastDailySaveAdAt: 0,
+          goals: [],
+          settings: { darkMode: false, reminderEnabled: false, reminderTime: '20:00', defaultTag: 'Cash' }
+        };
+        saveState();
+      } else {
+        state.goals = state.goals.filter(g => g.id !== state.activeGoalId);
+        state.activeGoalId = state.goals[0]?.id || null;
+        saveState();
+      }
+      closeModal();
+      renderApp();
+      showToast('Reset complete.');
+    }
+
+    // -------------------------------------------------------------------------
+    // FIREBASE AUTH, PROFILE & CLOUD RESTORE SYSTEM
+    // -------------------------------------------------------------------------
+    function switchAuthMode(mode) {
+      authUiMode = mode;
+      renderAuthScreen();
+    }
+
+    const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+    function togglePassVis(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.innerHTML = EYE_OFF_SVG;
+        btn.setAttribute('aria-label', 'Hide password');
+      } else {
+        inp.type = 'password';
+        btn.innerHTML = EYE_OPEN_SVG;
+        btn.setAttribute('aria-label', 'Show password');
+      }
+    }
+
+    function scrollFocusedIntoView(el) {
+      if (!el) return;
+      try {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {}
+    }
+
+    // Auto-scroll focused input above mobile keyboard (works on Chrome + Android WebView)
+    document.addEventListener('focusin', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+        setTimeout(() => scrollFocusedIntoView(e.target), 120);
+        setTimeout(() => scrollFocusedIntoView(e.target), 420);
+      }
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')) {
+          setTimeout(() => scrollFocusedIntoView(active), 80);
+        }
+      });
+    }
+
+    function renderAuthScreen() {
+      const isLogin = authUiMode === 'login';
+      const bodyHtml = isLogin ? `
+        <div class="card stack-sm">
+          <div>
+            <label class="field-label">Email Address</label>
+            <input type="email" id="loginEmail" class="input" placeholder="you@example.com" />
+          </div>
+          <div>
+            <label class="field-label">Password</label>
+            <div class="pass-wrap">
+              <input type="password" id="loginPass" class="input" placeholder="Enter your password" />
+              <button type="button" class="pass-eye-btn" onmousedown="event.preventDefault()" onclick="togglePassVis('loginPass', this)" aria-label="Show password">${EYE_OPEN_SVG}</button>
+            </div>
+          </div>
+          <button type="button" id="loginBtn" class="btn btn-primary btn-block" onclick="submitFirebaseLogin()">Login &amp; Restore Data →</button>
+          <button type="button" class="btn btn-soft btn-sm btn-block" onclick="sendPasswordReset()">Forgot Password?</button>
+        </div>` : `
+        <div class="card stack-sm">
+          <div style="text-align:center;">
+            <div style="display:flex; justify-content:center; margin-bottom:8px;">
+              ${tempRegPic
+                ? `<img id="regPicPreview" src="${tempRegPic}" class="profile-avatar" alt="Profile" />`
+                : `<div id="regPicPreview" class="profile-avatar">👤</div>`}
+            </div>
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+              📷 Set Profile Picture
+              <input type="file" accept="image/*" style="display:none;" onchange="handleProfilePicUpload(this)" />
+            </label>
+          </div>
+
+          <div>
+            <label class="field-label">Full Name</label>
+            <input type="text" id="regName" class="input" placeholder="e.g. Aayan Shaikh" />
+          </div>
+
+          <div>
+            <label class="field-label">Email Address</label>
+            <input type="email" id="regEmail" class="input" placeholder="you@example.com" />
+          </div>
+
+          <div>
+            <label class="field-label">Phone Number</label>
+            <input type="tel" id="regPhone" class="input" maxlength="10" placeholder="10-digit mobile number" />
+          </div>
+
+          <div>
+            <label class="field-label">Date of Birth (DOB)</label>
+            <input type="date" id="regDob" class="input" />
+          </div>
+
+          <div>
+            <label class="field-label">Where did you find this app?</label>
+            <select id="regSource" class="select">
+              <option value="Social Media">Social Media</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Write where you heard about it</label>
+            <input type="text" id="regSourceNote" class="input" placeholder="e.g. Instagram Reel, YouTube, Friend..." />
+          </div>
+
+          <div>
+            <label class="field-label">Set Password (min 6 characters)</label>
+            <div class="pass-wrap">
+              <input type="password" id="regPass" class="input" placeholder="Create a strong password" />
+              <button type="button" class="pass-eye-btn" onmousedown="event.preventDefault()" onclick="togglePassVis('regPass', this)" aria-label="Show password">${EYE_OPEN_SVG}</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Confirm Password</label>
+            <div class="pass-wrap">
+              <input type="password" id="regConfirmPass" class="input" placeholder="Re-enter password" />
+              <button type="button" class="pass-eye-btn" onmousedown="event.preventDefault()" onclick="togglePassVis('regConfirmPass', this)" aria-label="Show password">${EYE_OPEN_SVG}</button>
+            </div>
+          </div>
+
+          <button type="button" id="regBtn" class="btn btn-primary btn-block" onclick="submitFirebaseRegister()">Create Account &amp; Save →</button>
+        </div>`;
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="stack auth-scroll-pad" style="padding-top:10px;">
+          <div style="text-align:center;">
+            <span class="badge badge-green">MONEY SAVE (365 Days)</span>
+            <h2 style="font-size:22px; font-weight:900; margin-top:8px;">${isLogin ? 'Welcome Back' : 'Create Your Account'}</h2>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">${isLogin ? 'Login to sync & restore your savings from cloud' : 'Your savings stay backed up even if you reinstall'}</p>
+          </div>
+
+          <div class="segmented-2">
+            <button type="button" class="seg-btn ${isLogin ? 'active' : ''}" onclick="switchAuthMode('login')">🔑 Login</button>
+            <button type="button" class="seg-btn ${!isLogin ? 'active' : ''}" onclick="switchAuthMode('register')">📝 New Account</button>
+          </div>
+
+          ${bodyHtml}
+        </div>`;
+    }
+
+    function handleProfilePicUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 140;
+          canvas.height = 140;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 140, 140);
+          tempRegPic = canvas.toDataURL('image/jpeg', 0.68);
+          const prev = document.getElementById('regPicPreview');
+          if (prev) {
+            prev.outerHTML = `<img id="regPicPreview" src="${tempRegPic}" class="profile-avatar" alt="Profile" />`;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitFirebaseRegister() {
+      const name = (document.getElementById('regName').value || '').trim();
+      const email = (document.getElementById('regEmail').value || '').trim();
+      const phone = (document.getElementById('regPhone').value || '').replace(/\D/g, '');
+      const dob = document.getElementById('regDob').value || '';
+      const source = document.getElementById('regSource').value || 'Social Media';
+      const sourceNote = (document.getElementById('regSourceNote').value || '').trim();
+      const bio = '';
+      const pass = document.getElementById('regPass').value || '';
+      const confirmPass = document.getElementById('regConfirmPass').value || '';
+
+      if (!name) { showToast('Please enter your full name.'); return; }
+      if (!email || !email.includes('@')) { showToast('Please enter a valid email address.'); return; }
+      if (phone.length !== 10) { showToast('Please enter a valid 10-digit phone number.'); return; }
+      if (!dob) { showToast('Please select your Date of Birth.'); return; }
+      if (!sourceNote) { showToast('Please write where you found this app.'); return; }
+      if (pass.length < 6) { showToast('Password must be at least 6 characters.'); return; }
+      if (pass !== confirmPass) { showToast('Passwords do not match.'); return; }
+
+      const btn = document.getElementById('regBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating account...'; }
+
+      try {
+        const cred = await fbAuth.createUserWithEmailAndPassword(email, pass);
+        const uid = cred.user.uid;
+
+        const profileObj = {
+          uid,
+          name,
+          email,
+          phone,
+          dob,
+          source,
+          sourceNote,
+          bio,
+          profilePic: tempRegPic || '',
+          createdAt: todayISO()
+        };
+
+        // Check if device has older local savings to migrate into this new cloud account
+        let migratedState = {
+          userName: name,
+          activeGoalId: null,
+          lastDailySaveAdAt: 0,
+          goals: [],
+          settings: { darkMode: false, reminderEnabled: false, reminderTime: '20:00', defaultTag: 'Cash' }
+        };
+
+        const legacyKeysToCheck = ['money_save_365_permanent', ...LEGACY_KEYS];
+        let bestLegacy = null;
+        let bestScore = -1;
+        for (const k of legacyKeysToCheck) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          try {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.goals) && p.goals.length) {
+              const sc = countDoneItems(p);
+              if (sc >= bestScore) { bestScore = sc; bestLegacy = p; }
+            }
+          } catch (e) {}
+        }
+        if (bestLegacy) {
+          migratedState = {
+            ...migratedState,
+            ...bestLegacy,
+            userName: name,
+            settings: { ...migratedState.settings, ...(bestLegacy.settings || {}) }
+          };
+        }
+
+        userProfile = profileObj;
+        state = migratedState;
+        STORAGE_KEY = 'money_save_365_uid_' + uid;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+        await fbDb.collection('users').doc(uid).set({
+          profile: profileObj,
+          appState: state,
+          updatedAt: Date.now()
+        });
+
+        try { await cred.user.sendEmailVerification(); } catch (e) {}
+        tempRegPic = '';
+        showToast('Account created! Verification email sent.');
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Create Account & Save →'; }
+        showToast(err.message || 'Registration failed.');
+      }
+    }
+
+    async function submitFirebaseLogin() {
+      const email = (document.getElementById('loginEmail').value || '').trim();
+      const pass = document.getElementById('loginPass').value || '';
+      if (!email || !pass) { showToast('Enter email and password.'); return; }
+
+      const btn = document.getElementById('loginBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Logging in...'; }
+
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, pass);
+        showToast('Logged in! Restoring your data...');
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Login & Restore Data →'; }
+        showToast(err.message || 'Invalid email or password.');
+      }
+    }
+
+    async function sendPasswordReset() {
+      const email = (document.getElementById('loginEmail').value || '').trim();
+      if (!email || !email.includes('@')) {
+        showToast('Enter your registered email first.');
+        return;
+      }
+      try {
+        await fbAuth.sendPasswordResetEmail(email);
+        showToast('Password reset link sent to ' + email);
+      } catch (err) {
+        showToast(err.message || 'Could not send reset email.');
+      }
+    }
+
+    async function resendVerificationEmail() {
+      if (!currentUser) return;
+      try {
+        await currentUser.sendEmailVerification();
+        showToast('Verification link sent to ' + currentUser.email);
+      } catch (err) {
+        showToast(err.message || 'Please wait before resending.');
+      }
+    }
+
+    async function logoutAccount() {
+      try {
+        await syncStateToCloud(false);
+        await fbAuth.signOut();
+        currentUser = null;
+        userProfile = null;
+        currentTab = 'home';
+        renderApp();
+        showToast('Logged out successfully.');
+      } catch (e) {
+        showToast('Logout failed.');
+      }
+    }
+
+    function renderProfileProgressCard() {
+      if (!currentUser) return '';
+      const p = userProfile || {
+        name: state.userName || 'User',
+        email: currentUser.email || '',
+        phone: '',
+        dob: '',
+        source: '',
+        sourceNote: '',
+        profilePic: ''
+      };
+      const goal = getActiveGoal();
+      const st = goal ? getGoalStats(goal) : null;
+      const initial = (p.name || 'U').charAt(0).toUpperCase();
+      const verified = currentUser.emailVerified;
+
+      return `
+        <div class="card stack-sm" style="border-color:var(--primary);">
+          <div class="row" style="align-items:flex-start;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              ${p.profilePic
+                ? `<img src="${p.profilePic}" class="profile-avatar" alt="Profile" />`
+                : `<div class="profile-avatar">${escapeHtml(initial)}</div>`}
+              <div style="min-width:0;">
+                <div style="font-size:16px; font-weight:900;">${escapeHtml(p.name)}</div>
+                <div style="font-size:11px; color:var(--text-muted); font-weight:700; word-break:break-all;">✉️ ${escapeHtml(p.email)}</div>
+                ${p.phone ? `<div style="font-size:11px; color:var(--text-muted); font-weight:700;">📱 ${escapeHtml(p.phone)}</div>` : ''}
+                ${p.dob ? `<div style="font-size:11px; color:var(--text-muted);">🎂 DOB: ${fmtDate(p.dob)}</div>` : ''}
+              </div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="openEditProfileModal()">✏️ Edit</button>
+          </div>
+          <div class="profile-bio-box">
+            <strong>Bio:</strong> ${p.bio ? escapeHtml(p.bio) : '<span style="color:var(--text-muted);">No bio added yet. Tap Edit to add your bio.</span>'}
+          </div>
+
+          <div class="row">
+            <span class="badge ${verified ? 'badge-green' : 'badge-amber'}">${verified ? '✓ Email Verified' : '⚠️ Email Not Verified'}</span>
+            ${!verified ? `<button type="button" class="btn btn-soft btn-sm" onclick="resendVerificationEmail()">Verify Now</button>` : ''}
+          </div>
+
+          ${p.source ? `
+            <div style="font-size:11px; color:var(--text-muted); background:var(--card-2); padding:8px 10px; border-radius:10px;">
+              <strong>Found via:</strong> ${escapeHtml(p.source)}${p.sourceNote ? ' — ' + escapeHtml(p.sourceNote) : ''}
+            </div>
+          ` : ''}
+
+          ${st ? `
+            <div style="padding-top:6px; border-top:1px solid var(--border);">
+              <div class="row" style="margin-bottom:8px;">
+                <span style="font-size:12px; font-weight:900;">Detailed Progress (${escapeHtml(goal.name)})</span>
+                <span class="badge badge-green">${st.pct}% Done</span>
+              </div>
+              <div class="grid-2">
+                <div class="profile-stat-box">
+                  <div style="font-size:10px; color:var(--text-muted); font-weight:700;">Total Saved</div>
+                  <div style="font-size:15px; font-weight:900; color:var(--primary); margin-top:2px;">${fmtINR(st.netSaved)}</div>
+                </div>
+                <div class="profile-stat-box">
+                  <div style="font-size:10px; color:var(--text-muted); font-weight:700;">Remaining</div>
+                  <div style="font-size:15px; font-weight:900; color:var(--accent); margin-top:2px;">${fmtINR(st.remaining)}</div>
+                </div>
+                <div class="profile-stat-box">
+                  <div style="font-size:10px; color:var(--text-muted); font-weight:700;">Days Completed</div>
+                  <div style="font-size:14px; font-weight:900; margin-top:2px;">${st.doneCount} / ${st.totalCount}</div>
+                </div>
+                <div class="profile-stat-box">
+                  <div style="font-size:10px; color:var(--text-muted); font-weight:700;">Current Streak</div>
+                  <div style="font-size:14px; font-weight:900; margin-top:2px;">🔥 ${st.streak} Days</div>
+                </div>
+              </div>
+              <div class="row" style="margin-top:8px; font-size:11px; color:var(--text-muted); font-weight:700;">
+                <span>💵 Cash: ${fmtINR(st.cashSaved)}</span>
+                <span>📱 Online: ${fmtINR(st.onlineSaved)}</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid-3">
+            <button type="button" class="btn btn-primary btn-sm" onclick="syncStateToCloud(true)">☁️ Sync</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="openPrivacyPolicyModal()">🔒 Privacy</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="logoutAccount()">🚪 Logout</button>
+          </div>
+        </div>`;
+    }
+
+    let editTempPic = '';
+
+    function openEditProfileModal() {
+      const p = userProfile || {
+        name: state.userName || 'AAYAN SHAIKH',
+        phone: '',
+        dob: '',
+        bio: '',
+        profilePic: ''
+      };
+      editTempPic = p.profilePic || '';
+      const initial = (p.name || 'U').charAt(0).toUpperCase();
+      openModal(`
+        <div class="stack-sm">
+          <div class="row">
+            <div style="font-size:16px; font-weight:900;">Edit Profile &amp; Bio</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div style="text-align:center;">
+            <div style="display:flex; justify-content:center; margin-bottom:8px;">
+              ${editTempPic
+                ? `<img id="editPicPreview" src="${editTempPic}" class="profile-avatar" alt="Profile" />`
+                : `<div id="editPicPreview" class="profile-avatar">${escapeHtml(initial)}</div>`}
+            </div>
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+              📷 Change Photo
+              <input type="file" accept="image/*" style="display:none;" onchange="handleEditPicUpload(this)" />
+            </label>
+          </div>
+          <div>
+            <label class="field-label">Full Name</label>
+            <input type="text" id="editName" class="input" value="${escapeHtml(p.name || '')}" placeholder="Your name" />
+          </div>
+          <div>
+            <label class="field-label">Bio</label>
+            <textarea id="editBio" class="input" rows="3" maxlength="160" placeholder="Write a short bio (e.g. Saving for my goals in 365 days)">${escapeHtml(p.bio || '')}</textarea>
+          </div>
+          <div>
+            <label class="field-label">Phone Number</label>
+            <input type="tel" id="editPhone" class="input" maxlength="10" value="${escapeHtml(p.phone || '')}" placeholder="10-digit number" />
+          </div>
+          <div>
+            <label class="field-label">Date of Birth</label>
+            <input type="date" id="editDob" class="input" value="${escapeHtml(p.dob || '')}" />
+          </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="saveEditedProfile()">Save Changes</button>
+        </div>`);
+    }
+
+    function handleEditPicUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 140;
+          canvas.height = 140;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 140, 140);
+          editTempPic = canvas.toDataURL('image/jpeg', 0.68);
+          const prev = document.getElementById('editPicPreview');
+          if (prev) {
+            prev.outerHTML = `<img id="editPicPreview" src="${editTempPic}" class="profile-avatar" alt="Profile" />`;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveEditedProfile() {
+      const nm = (document.getElementById('editName').value || '').trim() || 'AAYAN SHAIKH';
+      const bio = (document.getElementById('editBio').value || '').trim();
+      const phone = (document.getElementById('editPhone').value || '').replace(/\D/g, '');
+      const dob = document.getElementById('editDob').value || '';
+
+      state.userName = nm;
+      userProfile = {
+        ...(userProfile || {}),
+        uid: currentUser ? currentUser.uid : '',
+        email: currentUser ? currentUser.email : '',
+        name: nm,
+        bio,
+        phone,
+        dob,
+        profilePic: editTempPic || ''
+      };
+
+      saveState();
+      closeModal();
+      renderSettingsTab();
+      showToast('Profile & bio updated!');
+    }
+
+    function openPrivacyPolicyModal() {
+      openModal(`
+        <div class="stack-sm">
+          <div class="row">
+            <div style="font-size:16px; font-weight:900;">Privacy Policy — MONEY SAVE (365)</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div class="privacy-policy-text">
+            <p><strong>Last Updated:</strong> December 2026 • <strong>Developer:</strong> Aayan Shaikh</p>
+            <h4>1. Data We Collect</h4>
+            <p>Account details (Name, Email, optional Phone/DOB/Bio/Photo) for login and profile display, plus your 365-day saving entries, tags, and withdrawal records.</p>
+            <h4>2. How We Use &amp; Store Data</h4>
+            <p>Your saving progress is stored locally on your device and synced to Firebase Authentication &amp; Firestore so you can restore your data across logins or reinstalls. We do not sell your personal data.</p>
+            <h4>3. Ads &amp; External Links</h4>
+            <p>The app displays banner ads and smartlink promotions to keep the tool free. External links open in your browser and follow their own privacy terms.</p>
+            <h4>4. Local Tracker Disclaimer</h4>
+            <p>This app is a personal savings tracker and does not hold, transfer, or insure real money or bank deposits.</p>
+            <h4>5. Your Control &amp; Deletion</h4>
+            <p>You can edit your profile/bio, reset goals in Settings, or log out anytime. Contact the developer to request full account data deletion.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="closeModal()">Got It</button>
+        </div>`);
+    }
+
+    async function hydrateUserFromCloud(user) {
+      currentUser = user;
+      STORAGE_KEY = 'money_save_365_uid_' + user.uid;
+
+      state = {
+        userName: 'AAYAN SHAIKH',
+        activeGoalId: null,
+        lastDailySaveAdAt: 0,
+        goals: [],
+        settings: { darkMode: false, reminderEnabled: false, reminderTime: '20:00', defaultTag: 'Cash' }
+      };
+      loadState();
+      if (!userProfile) {
+        userProfile = {
+          uid: user.uid,
+          name: state.userName || 'User',
+          email: user.email || '',
+          phone: '',
+          dob: '',
+          source: '',
+          sourceNote: '',
+          bio: '',
+          profilePic: '',
+          createdAt: todayISO()
+        };
+      }
+
+      // Render immediately from local storage (no 10-15s wait)
+      authReady = true;
+      renderApp();
+
+      // Sync with Firestore in background without blocking UI
+      try {
+        const doc = await fbDb.collection('users').doc(user.uid).get();
+        if (doc.exists) {
+          const data = doc.data() || {};
+          if (data.profile) {
+            userProfile = { ...userProfile, ...data.profile };
+          }
+          if (data.appState && Array.isArray(data.appState.goals)) {
+            const cloudDone = countDoneItems(data.appState);
+            const localDone = countDoneItems(state);
+            if (cloudDone >= localDone) {
+              state = {
+                ...state,
+                ...data.appState,
+                settings: { ...state.settings, ...(data.appState.settings || {}) }
+              };
+              if (userProfile && userProfile.name) state.userName = userProfile.name;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              renderApp();
+            } else {
+              syncStateToCloud(false);
+            }
+          }
+        } else {
+          syncStateToCloud(false);
+        }
+      } catch (e) {
+        console.error('Background cloud sync error:', e);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // BOOTSTRAP
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+      silentSyncRemoteAds();
+
+      fbAuth.onAuthStateChanged((user) => {
+        if (user) {
+          hydrateUserFromCloud(user);
+        } else {
+          currentUser = null;
+          userProfile = null;
+          authReady = true;
+          renderApp();
+        }
+      });
+
+      setTimeout(() => {
+        const sp = document.getElementById('splashScreen');
+        if (sp) {
+          sp.classList.add('fade-out');
+          setTimeout(() => {
+            sp.classList.add('hidden');
+            if (currentUser) checkRecoveryPopup();
+          }, 420);
+        }
+      }, 5000);
+    });
+  </script>
+</body>
+</html>
