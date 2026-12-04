@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>VastraHub - Local Clothing & Boutique Marketplace</title>
+  <!-- Tailwind CSS CDN (Supplemented by 100% Self-Contained Inline Fallback Rules) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Compat SDKs for Real-Time Firestore Cloud Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    /* ==================== EYE-COMFORT BOUTIQUE TOKENS ==================== */
+    :root {
+      --bg-page: #F6F7FB;
+      --bg-card: #FFFFFF;
+      --bg-soft: #EEF1F8;
+      --text-main: #111827;
+      --text-sub: #5B6478;
+      --line-soft: #E6E9F2;
+      --brand-indigo: #2F3E75;
+      --brand-indigo-deep: #222E59;
+      --brand-indigo-soft: #EBF0FC;
+      --brand-gold: #C98A1D;
+      --brand-emerald: #0F766E;
+      --brand-emerald-soft: #E6F7F4;
+      --brand-rose: #BE123C;
+      --brand-rose-soft: #FFF1F3;
+      --card-shadow: 0 6px 20px rgba(17, 24, 39, 0.045);
+      --nav-surface: rgba(255, 255, 255, 0.97);
+    }
+
+    html.dark {
+      --bg-page: #0F1522;
+      --bg-card: #172033;
+      --bg-soft: #1E2942;
+      --text-main: #F1F5F9;
+      --text-sub: #9AA6BF;
+      --line-soft: #26334F;
+      --brand-indigo: #7B93F5;
+      --brand-indigo-deep: #161F38;
+      --brand-indigo-soft: #1F2D52;
+      --brand-gold: #F5B841;
+      --brand-emerald: #2DD4BF;
+      --brand-emerald-soft: #133836;
+      --brand-rose: #FB7185;
+      --brand-rose-soft: #3B1824;
+      --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --nav-surface: rgba(23, 32, 51, 0.97);
+    }
+
+    /* ==================== BASE & RESET ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #090D16;
+      color: var(--text-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: none; padding: 0; }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* Layout Helpers (Offline-Safe Fallback) */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .min-h-0 { min-height: 0; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .p-1\.5 { padding: 6px; }
+    .p-3 { padding: 12px; }
+    .p-4 { padding: 16px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .mt-1 { margin-top: 4px; }
+    .mt-1\.5 { margin-top: 6px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-2\.5 { margin-top: 10px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-1\.5 { margin-bottom: 6px; }
+    .mb-2 { margin-bottom: 8px; }
+    .w-full { width: 100%; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .underline { text-decoration: underline; text-underline-offset: 3px; }
+    .break-words { word-break: break-word; overflow-wrap: anywhere; }
+
+    /* Mobile App Frame */
+    .mobile-frame {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      margin: 0 auto;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 48px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Isolated Screen Layers */
+    .screen-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Splash Screen */
+    #splash-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 999;
+      background: linear-gradient(155deg, #1B254A 0%, #2F3E75 56%, #3D5094 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.32s ease;
+    }
+
+    /* Clean Boutique Top Header: Photo + Full Wrapping Name + Full Wrapping Location Only */
+    .app-header {
+      background: linear-gradient(135deg, #222E59 0%, #2F3E75 100%);
+      color: #FFFFFF;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .hdr-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .hdr-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Scroll Panes & Android WebView Keyboard Safety */
+    .scroll-pane {
+      flex: 1 1 0%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(11.5rem + env(safe-area-inset-bottom, 16px));
+    }
+    body.kb-open .scroll-pane { padding-bottom: 360px !important; }
+    body.kb-open .bottom-bar { display: none !important; }
+
+    /* Boutique Surfaces */
+    .vh-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 22px;
+      box-shadow: var(--card-shadow);
+    }
+    .vh-soft {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line-soft);
+      border-radius: 16px;
+    }
+    .text-sub { color: var(--text-sub); }
+    .text-brand { color: var(--brand-indigo); }
+    .text-ok { color: var(--brand-emerald); }
+    .text-warn { color: var(--brand-rose); }
+
+    /* High-Contrast Pills (Guaranteed Dark Ink on Light/Amber Surfaces in Dark Mode) */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .pill-amber {
+      background-color: #FEF3C7 !important;
+      color: #78350F !important;
+      border: 1px solid #F59E0B !important;
+    }
+    .pill-light {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      border: 1px solid #CBD5E1 !important;
+    }
+    .pill-indigo {
+      background-color: var(--brand-indigo-soft);
+      color: var(--brand-indigo);
+    }
+    .pill-emerald {
+      background-color: var(--brand-emerald-soft);
+      color: var(--brand-emerald);
+    }
+    .pill-rose {
+      background-color: var(--brand-rose-soft);
+      color: var(--brand-rose);
+    }
+
+    /* Buttons */
+    .vh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 15px;
+      border-radius: 15px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform 0.1s ease;
+    }
+    .vh-btn:active { transform: scale(0.98); }
+    .btn-primary { background-color: #2F3E75; color: #FFFFFF !important; }
+    .btn-amber { background-color: #F5B841; color: #0F172A !important; }
+    .btn-emerald { background-color: #0F766E; color: #FFFFFF !important; }
+    .btn-soft { background-color: var(--bg-soft); color: var(--text-main); border: 1px solid var(--line-soft); }
+    .btn-danger { background-color: var(--brand-rose-soft); color: var(--brand-rose); border: 1px solid rgba(190, 18, 60, 0.25); }
+
+    /* Form Controls & Eye Toggle */
+    .lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .inp {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line-soft);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+    .inp:focus { border-color: var(--brand-indigo); background-color: var(--bg-card); }
+    .pw-box { position: relative; }
+    .pw-box .inp { padding-right: 46px; }
+    .pw-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+    }
+    .pw-btn:hover { background-color: var(--bg-soft); color: var(--text-main); }
+
+    /* Category & Size Chips */
+    .cat-chip {
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      border: 1px solid var(--line-soft);
+      white-space: nowrap;
+    }
+    .cat-chip.active {
+      background-color: #2F3E75;
+      color: #FFFFFF !important;
+      border-color: #2F3E75;
+    }
+    .size-pill {
+      min-width: 48px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line-soft);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .size-pill.active {
+      background-color: #2F3E75;
+      color: #FFFFFF !important;
+      border-color: #2F3E75;
+    }
+
+    /* Outfit Cards */
+    .dress-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .dress-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background-color: var(--bg-soft);
+      overflow: hidden;
+    }
+    .dress-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* 5-Step Live Progress Tracker */
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .track-bar {
+      height: 5px;
+      border-radius: 999px;
+      background-color: var(--line-soft);
+      margin-bottom: 4px;
+    }
+    .track-bar.done { background-color: #0F766E; }
+    .track-lbl { font-size: 10px; font-weight: 700; color: var(--text-sub); text-align: center; }
+    .track-lbl.done { color: var(--brand-emerald); font-weight: 800; }
+
+    /* Bottom Navigation */
+    .bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background-color: var(--nav-surface);
+      border-top: 1px solid var(--line-soft);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 4px));
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .nav-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-tab.active {
+      background-color: var(--brand-indigo-soft);
+      color: var(--brand-indigo);
+      font-weight: 800;
+    }
+    .dot-alert {
+      position: absolute;
+      top: 5px;
+      right: 22%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #E11D48;
+    }
+
+    /* Bottom Sheet Modals */
+    .sheet-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(9, 13, 22, 0.72);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .sheet-panel {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      max-height: 92%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-top: 1px solid var(--line-soft);
+    }
+    .sheet-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sheet-body {
+      flex: 1 1 0%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 18px calc(11.5rem + env(safe-area-inset-bottom, 16px));
+    }
+
+    /* Toast */
+    #vh-toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+      z-index: 120;
+      background-color: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    /* ==================== MANDATORY HIGHEST-PRIORITY HIDDEN RULE ==================== */
+    .hidden {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-frame">
+    <!-- ==================== 1. SPLASH SCREEN (1.4s FAILSAFE) ==================== -->
+    <div id="splash-screen" onclick="dismissSplash()">
+      <div style="width:82px;height:82px;border-radius:26px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;margin-bottom:16px;box-shadow:0 12px 30px rgba(0,0,0,0.25);">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F5B841" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V8l7 4.2a1.5 1.5 0 0 1-.77 2.8H4.77A1.5 1.5 0 0 1 4 12.2L11 8V6.73A2 2 0 0 1 12 3z"/>
+          <path d="M6 15v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3"/>
+        </svg>
+      </div>
+      <h1 style="font-size:30px;font-weight:900;letter-spacing:-0.5px;">VastraHub</h1>
+      <p style="font-size:13px;color:#E2E8F0;margin-top:6px;">Local Boutiques • Direct Store & Online Orders</p>
+      <span style="margin-top:22px;padding:6px 15px;border-radius:999px;background:rgba(255,255,255,0.12);font-size:11px;font-weight:700;color:#FDE68A;">Tap anywhere to continue</span>
+    </div>
+    <script>
+      function dismissSplash() {
+        var el = document.getElementById('splash-screen');
+        if (!el || el.dataset.closed) return;
+        el.dataset.closed = '1';
+        el.style.opacity = '0';
+        setTimeout(function () { if (el) el.style.display = 'none'; }, 320);
+      }
+      setTimeout(dismissSplash, 1400);
+    </script>
+
+    <!-- ==================== 2. WELCOME ROLE SELECTION ==================== -->
+    <div id="screen-welcome" class="screen-layer hidden">
+      <div class="scroll-pane p-4 flex flex-col justify-center">
+        <div class="text-center">
+          <div style="width:74px;height:74px;border-radius:24px;background:linear-gradient(145deg,#222E59,#3B4E91);color:#F5B841;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(47,62,117,0.28);">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#F5B841" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V8l7 4.2a1.5 1.5 0 0 1-.77 2.8H4.77A1.5 1.5 0 0 1 4 12.2L11 8V6.73A2 2 0 0 1 12 3z"/>
+              <path d="M6 15v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3"/>
+            </svg>
+          </div>
+          <h2 class="text-xl font-extrabold" style="font-size:24px;letter-spacing:-0.4px;">Welcome to VastraHub</h2>
+          <p class="text-xs text-sub mt-1.5">Select your account type to get started</p>
+        </div>
+
+        <div class="flex flex-col gap-3 mt-4">
+          <div onclick="openAuth('customer')" class="vh-card p-4 flex items-center justify-between gap-3" style="cursor:pointer;">
+            <div class="flex items-center gap-3 min-w-0">
+              <div style="width:52px;height:52px;border-radius:17px;background:var(--brand-indigo-soft);color:var(--brand-indigo);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🛍️</div>
+              <div class="min-w-0">
+                <h3 class="text-base font-extrabold">Customer</h3>
+                <p class="text-xs text-sub mt-1">Explore local outfits, visit store or buy online with QR proof</p>
+              </div>
+            </div>
+            <span class="text-lg font-extrabold text-brand">→</span>
+          </div>
+
+          <div onclick="openAuth('owner')" class="vh-card p-4 flex items-center justify-between gap-3" style="cursor:pointer;">
+            <div class="flex items-center gap-3 min-w-0">
+              <div style="width:52px;height:52px;border-radius:17px;background:#FEF3C7;color:#78350F;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🏪</div>
+              <div class="min-w-0">
+                <h3 class="text-base font-extrabold">Shop Owner</h3>
+                <p class="text-xs text-sub mt-1">Manage boutique catalog, store visits & verify online QR orders</p>
+              </div>
+            </div>
+            <span class="text-lg font-extrabold text-brand">→</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. AUTH SCREEN ==================== -->
+    <div id="screen-auth" class="screen-layer hidden">
+      <div class="scroll-pane p-4">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="showScreen('screen-welcome')" class="vh-btn btn-soft" style="min-height:38px;padding:6px 12px;">← Back</button>
+          <span class="sync-badge pill pill-indigo">☁️ Connecting...</span>
+        </div>
+
+        <div class="mt-3">
+          <span id="auth-role-pill" class="pill pill-indigo">Customer Portal</span>
+          <h2 id="auth-title" class="text-xl font-extrabold mt-2">Customer Sign In</h2>
+          <p class="text-xs text-sub mt-1">Independent username pools for Customers & Shop Owners</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-4 p-1.5 vh-soft">
+          <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="vh-btn btn-primary" style="min-height:40px;">Login</button>
+          <button type="button" id="auth-tab-reg" onclick="switchAuthMode('register')" class="vh-btn" style="min-height:40px;color:var(--text-sub);">Create Account</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="form-login" onsubmit="submitLogin(event)" class="vh-card p-4 mt-3 flex flex-col gap-3">
+          <div>
+            <label class="lbl">Username (@id)</label>
+            <input id="login-user" type="text" class="inp" placeholder="e.g. aayan09 or shaikhwear" required />
+          </div>
+          <div>
+            <label class="lbl">Password</label>
+            <div class="pw-box">
+              <input id="login-pass" type="password" class="inp" placeholder="Enter password" required />
+              <button type="button" class="pw-btn" aria-label="Toggle password visibility" onclick="togglePassword('login-pass', this)"></button>
+            </div>
+          </div>
+          <button type="submit" class="vh-btn btn-primary w-full mt-1">Sign In →</button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="form-register" onsubmit="submitRegister(event)" class="vh-card p-4 mt-3 flex flex-col gap-3 hidden">
+          <div class="flex items-center gap-3">
+            <div id="reg-photo-box" style="width:58px;height:58px;border-radius:18px;background:var(--bg-soft);border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0;">👤</div>
+            <div class="flex-1">
+              <label id="reg-photo-lbl" class="lbl">Profile Photo (Optional)</label>
+              <input type="file" accept="image/*" onchange="uploadImg(this, 'regAvatar', 'reg-photo-box')" class="text-xs w-full" />
+            </div>
+          </div>
+
+          <div>
+            <label id="reg-name-lbl" class="lbl">Full Name *</label>
+            <input id="reg-name" type="text" class="inp" placeholder="Enter full name" required />
+          </div>
+
+          <div id="reg-owner-field" class="hidden">
+            <label class="lbl">Owner / Manager Name *</label>
+            <input id="reg-owner" type="text" class="inp" placeholder="e.g. Imran Shaikh" />
+          </div>
+
+          <div>
+            <label class="lbl">Unique Username (@id) *</label>
+            <input id="reg-user" type="text" class="inp" placeholder="e.g. rohan_style" required />
+          </div>
+
+          <div>
+            <label class="lbl">Contact Number *</label>
+            <input id="reg-phone" type="tel" class="inp" placeholder="10-digit mobile number" required />
+          </div>
+
+          <div>
+            <label class="lbl">City / Area *</label>
+            <input id="reg-city" type="text" class="inp" placeholder="e.g. Ulhasnagar" required />
+          </div>
+
+          <div id="reg-addr-field" class="hidden">
+            <label class="lbl">Full Store Address *</label>
+            <input id="reg-addr" type="text" class="inp" placeholder="Shop no, market, landmark" />
+          </div>
+
+          <div id="reg-qr-field" class="hidden vh-soft p-3">
+            <label class="lbl">Shop Payment QR Image (Optional)</label>
+            <div class="flex items-center gap-3 mt-1">
+              <div id="reg-qr-box" style="width:52px;height:52px;border-radius:12px;background:var(--bg-card);border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:10px;overflow:hidden;flex-shrink:0;">No QR</div>
+              <input type="file" accept="image/*" onchange="uploadImg(this, 'regQr', 'reg-qr-box')" class="text-xs flex-1" />
+            </div>
+          </div>
+
+          <div>
+            <label class="lbl">Password *</label>
+            <div class="pw-box">
+              <input id="reg-pass" type="password" class="inp" placeholder="Minimum 4 characters" required />
+              <button type="button" class="pw-btn" aria-label="Toggle password visibility" onclick="togglePassword('reg-pass', this)"></button>
+            </div>
+          </div>
+
+          <div>
+            <label class="lbl">Confirm Password *</label>
+            <div class="pw-box">
+              <input id="reg-confirm" type="password" class="inp" placeholder="Re-enter password" required />
+              <button type="button" class="pw-btn" aria-label="Toggle confirm password visibility" onclick="togglePassword('reg-confirm', this)"></button>
+            </div>
+          </div>
+
+          <button type="submit" class="vh-btn btn-primary w-full mt-1">Create Account & Continue →</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== 4. CUSTOMER APP SHELL ==================== -->
+    <div id="screen-customer" class="screen-layer hidden">
+      <!-- Clean Top Header: Photo + Full Name + Full Location Only -->
+      <header class="app-header">
+        <div id="cust-hdr-img" class="hdr-avatar">👤</div>
+        <div class="flex-1 min-w-0">
+          <div id="cust-hdr-name" class="text-base font-extrabold break-words">Customer Name</div>
+          <div id="cust-hdr-city" class="text-xs break-words" style="color:#CBD5E1;margin-top:2px;">📍 City</div>
+        </div>
+      </header>
+
+      <!-- TAB: HOME -->
+      <div id="cust-tab-home" class="scroll-pane p-4">
+        <div class="flex gap-2">
+          <input id="cust-search" type="text" oninput="renderFeed()" class="inp flex-1" placeholder="Search kurta, dress, shop..." />
+          <select id="cust-shop-sel" onchange="renderFeed()" class="inp" style="width:36%;">
+            <option value="ALL">All Shops</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2 mt-3" style="overflow-x:auto;">
+          <button type="button" class="cat-chip active" data-cat="ALL" onclick="pickCategory('ALL', this)">All</button>
+          <button type="button" class="cat-chip" data-cat="Men" onclick="pickCategory('Men', this)">Men</button>
+          <button type="button" class="cat-chip" data-cat="Women" onclick="pickCategory('Women', this)">Women</button>
+          <button type="button" class="cat-chip" data-cat="Kids" onclick="pickCategory('Kids', this)">Kids</button>
+        </div>
+
+        <div id="cust-feed" class="grid grid-cols-2 gap-3 mt-3"></div>
+      </div>
+
+      <!-- TAB: PRODUCT DETAIL -->
+      <div id="cust-tab-pdp" class="scroll-pane hidden">
+        <div class="px-4 py-3 flex items-center justify-between" style="background:var(--bg-card);border-bottom:1px solid var(--line-soft);">
+          <button type="button" onclick="switchCustTab('home')" class="vh-btn btn-soft" style="min-height:36px;padding:6px 12px;">← Back</button>
+          <span id="pdp-counter" class="text-xs font-bold text-sub">1 / 1</span>
+        </div>
+
+        <div class="p-4" style="background:var(--bg-card);">
+          <div id="pdp-gallery-stage" onclick="zoomPdpImg()" style="position:relative;width:100%;aspect-ratio:4/4;max-height:320px;border-radius:20px;overflow:hidden;background:var(--bg-soft);cursor:pointer;touch-action:pan-y;">
+            <img id="pdp-img" src="" alt="Outfit" style="width:100%;height:100%;object-fit:cover;" />
+            <span style="position:absolute;right:10px;bottom:10px;background:rgba(15,23,42,0.78);color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;">🔍 Tap to zoom</span>
+          </div>
+          <div id="pdp-thumbs" class="flex gap-2 mt-2" style="overflow-x:auto;padding-bottom:2px;"></div>
+        </div>
+
+        <div class="p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span id="pdp-cat" class="pill pill-indigo">Men</span>
+            <span id="pdp-stock" class="pill pill-emerald">In Stock</span>
+          </div>
+          <h2 id="pdp-title" class="text-xl font-extrabold mt-2">Outfit Title</h2>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="pdp-price" class="text-xl font-extrabold text-brand">₹0</span>
+            <span class="pill pill-emerald">Direct Shop Price</span>
+          </div>
+
+          <div class="vh-card p-4 mt-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold">SELECT ONE SIZE</span>
+              <span id="pdp-size-lbl" class="text-xs font-extrabold text-brand">Selected: -</span>
+            </div>
+            <div id="pdp-sizes" class="flex flex-wrap gap-2 mt-3"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <button type="button" id="pdp-store-btn" onclick="openOrderSheet('Buy at Store')" class="vh-btn btn-soft">🏪 Buy at Store</button>
+            <button type="button" id="pdp-online-btn" onclick="openOrderSheet('Buy Online')" class="vh-btn btn-amber">📦 Buy Online</button>
+          </div>
+
+          <!-- Sold By Store Card -->
+          <div class="vh-card p-4 mt-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-sub">SOLD BY</span>
+              <button type="button" onclick="filterShopItems()" class="text-xs font-extrabold text-brand">All Shop Items →</button>
+            </div>
+            <div onclick="openPdpShopModal()" class="vh-soft p-3 flex items-center justify-between gap-3" style="cursor:pointer;">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="pdp-shop-img" style="width:44px;height:44px;border-radius:14px;background:#FEF3C7;color:#78350F;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0;">🏪</div>
+                <div class="min-w-0">
+                  <div id="pdp-shop-name" class="text-sm font-extrabold text-brand underline break-words">Shop Name</div>
+                  <div id="pdp-shop-sub" class="text-xs text-sub mt-1 break-words">📍 City • Store ID</div>
+                </div>
+              </div>
+              <span class="font-extrabold text-brand">→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SHOPS -->
+      <div id="cust-tab-shops" class="scroll-pane hidden p-4">
+        <h2 class="text-lg font-extrabold">Local Partner Shops</h2>
+        <p class="text-xs text-sub mt-1">Tap any shop to view Store ID (@username), Contact & Address</p>
+        <div id="cust-shops-list" class="flex flex-col gap-3 mt-3"></div>
+      </div>
+
+      <!-- TAB: ACTIVE MY ORDERS -->
+      <div id="cust-tab-orders" class="scroll-pane hidden p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold">My Orders</h2>
+            <p class="text-xs text-sub mt-1">Tap any order for full details or Store ID</p>
+          </div>
+          <span id="cust-active-cnt" class="pill pill-indigo">0 active</span>
+        </div>
+        <div id="cust-orders-list" class="flex flex-col gap-3 mt-3"></div>
+      </div>
+
+      <!-- TAB: ACCOUNT -->
+      <div id="cust-tab-account" class="scroll-pane hidden p-4 flex flex-col gap-3">
+        <div class="vh-card p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="cust-acc-img" style="width:54px;height:54px;border-radius:18px;background:var(--brand-indigo-soft);color:var(--brand-indigo);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0;">👤</div>
+            <div class="min-w-0">
+              <h3 id="cust-acc-name" class="text-base font-extrabold break-words">Customer</h3>
+              <p id="cust-acc-meta" class="text-xs text-sub mt-1 break-words">@username • City</p>
+            </div>
+          </div>
+          <button type="button" onclick="openEditSheet('customer')" class="vh-btn pill-amber shrink-0" style="min-height:38px;padding:6px 12px;">Edit Account</button>
+        </div>
+
+        <div id="cust-strike-alert" class="hidden p-3 text-xs font-bold" style="background:var(--brand-rose-soft);color:var(--brand-rose);border-radius:16px;"></div>
+
+        <!-- Cloud Sync Status -->
+        <div class="vh-card p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold">Cloud Sync (vastra-hub)</h3>
+            <p class="text-xs text-sub mt-1">Real-time multi-device sync</p>
+          </div>
+          <span class="sync-badge pill pill-indigo">☁️ Connecting...</span>
+        </div>
+
+        <!-- History -> Delivery Completed is Here -->
+        <div onclick="openHistorySheet('customer')" class="vh-card p-4 flex items-center justify-between gap-3" style="cursor:pointer;">
+          <div class="flex items-center gap-3 min-w-0">
+            <div style="width:46px;height:46px;border-radius:15px;background:var(--brand-emerald-soft);color:var(--brand-emerald);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📜</div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold">History</h3>
+              <p class="text-xs text-sub mt-1">Delivery Completed is Here</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="cust-hist-cnt" class="pill pill-emerald">0</span>
+            <span class="font-extrabold text-sub">→</span>
+          </div>
+        </div>
+
+        <div class="vh-card p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold">App Appearance</h3>
+            <p id="cust-theme-lbl" class="text-xs text-sub mt-1">Eye-Comfort Light Mode</p>
+          </div>
+          <button type="button" onclick="toggleTheme()" class="vh-btn btn-soft shrink-0" style="min-height:40px;">🌓 Switch Dark Mode</button>
+        </div>
+
+        <button type="button" onclick="logout()" class="vh-btn btn-danger w-full">Logout</button>
+      </div>
+
+      <!-- CUSTOMER BOTTOM NAV -->
+      <nav id="cust-nav" class="bottom-bar">
+        <button type="button" class="nav-tab active" data-ctab="home" onclick="switchCustTab('home')">
+          <span style="font-size:18px;">🏠</span><span>Home</span>
+        </button>
+        <button type="button" class="nav-tab" data-ctab="shops" onclick="switchCustTab('shops')">
+          <span style="font-size:18px;">🏪</span><span>Shops</span>
+        </button>
+        <button type="button" class="nav-tab" data-ctab="orders" onclick="switchCustTab('orders')">
+          <span id="cust-dot" class="dot-alert hidden"></span>
+          <span style="font-size:18px;">📋</span><span>Orders</span>
+        </button>
+        <button type="button" class="nav-tab" data-ctab="account" onclick="switchCustTab('account')">
+          <span style="font-size:18px;">👤</span><span>Account</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== 5. SHOP OWNER APP SHELL ==================== -->
+    <div id="screen-owner" class="screen-layer hidden">
+      <!-- Clean Top Header: Photo + Full Shop Name + Full Location Only -->
+      <header class="app-header">
+        <div id="shop-hdr-img" class="hdr-avatar">🏪</div>
+        <div class="flex-1 min-w-0">
+          <div id="shop-hdr-name" class="text-base font-extrabold break-words">Shop Name</div>
+          <div id="shop-hdr-loc" class="text-xs break-words" style="color:#CBD5E1;margin-top:2px;">📍 Address</div>
+        </div>
+      </header>
+
+      <!-- TAB: CUSTOMER ORDERS -->
+      <div id="owner-tab-orders" class="scroll-pane p-4">
+        <h2 class="text-lg font-extrabold">Customer Orders</h2>
+        <p class="text-xs text-sub mt-1">Tap any card for full order & customer ID details</p>
+
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <button type="button" id="oc-ALL" onclick="setOwnerOrderFilter('ALL')" class="vh-btn btn-primary" style="min-height:40px;padding:8px;">All (<span id="ocn-all">0</span>)</button>
+          <button type="button" id="oc-Store" onclick="setOwnerOrderFilter('Buy at Store')" class="vh-btn btn-soft" style="min-height:40px;padding:8px;">🏪 Store (<span id="ocn-store">0</span>)</button>
+          <button type="button" id="oc-Online" onclick="setOwnerOrderFilter('Buy Online')" class="vh-btn btn-soft" style="min-height:40px;padding:8px;">📦 Online (<span id="ocn-online">0</span>)</button>
+        </div>
+
+        <div id="owner-orders-list" class="flex flex-col gap-3 mt-3"></div>
+      </div>
+
+      <!-- TAB: CATALOG -->
+      <div id="owner-tab-catalog" class="scroll-pane hidden p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold">My Outfit Catalog</h2>
+            <p class="text-xs text-sub mt-1">Edit sizes, prices or remove outfits</p>
+          </div>
+          <span id="owner-items-cnt" class="pill pill-amber">0 items</span>
+        </div>
+        <div id="owner-catalog-list" class="grid grid-cols-2 gap-3 mt-3"></div>
+      </div>
+
+      <!-- TAB: ADD / EDIT OUTFIT -->
+      <div id="owner-tab-add" class="scroll-pane hidden p-4">
+        <div class="flex items-center justify-between">
+          <h2 id="outfit-form-hdr" class="text-lg font-extrabold">Add New Outfit</h2>
+          <button type="button" id="outfit-cancel-btn" onclick="resetOutfitEditor()" class="vh-btn btn-soft hidden" style="min-height:36px;padding:6px 12px;">Cancel Edit</button>
+        </div>
+
+        <form onsubmit="submitOutfit(event)" class="vh-card p-4 mt-3 flex flex-col gap-3">
+          <input type="hidden" id="edit-dress-id" value="" />
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="lbl" style="margin-bottom:0;">Outfit Photos (Select multiple • Up to 10) *</label>
+              <span id="dress-photo-count" class="pill pill-indigo">0 / 10</span>
+            </div>
+            <label class="vh-soft p-3 flex items-center justify-center gap-2 text-xs font-extrabold text-brand" style="cursor:pointer;border:1.5px dashed var(--brand-indigo);">
+              <span>📸 Select Multiple Photos / Add More</span>
+              <input id="dress-multi-input" type="file" accept="image/*" multiple onchange="pickDressPhotos(this)" class="hidden" />
+            </label>
+            <div id="dress-photo-grid" class="grid grid-cols-3 gap-2 mt-2.5"></div>
+          </div>
+
+          <div>
+            <label class="lbl">Outfit Name *</label>
+            <input id="dress-title" type="text" class="inp" placeholder="e.g. Festive Silk Kurta" required />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="lbl">Category *</label>
+              <select id="dress-cat" class="inp">
+                <option value="Men">Men</option>
+                <option value="Women">Women</option>
+                <option value="Kids">Kids</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Price (₹) *</label>
+              <input id="dress-price" type="number" min="1" class="inp" placeholder="e.g. 1299" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="lbl">Stock Availability *</label>
+            <select id="dress-stock" class="inp">
+              <option value="true">In Stock</option>
+              <option value="false">Out of Stock</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="lbl">Available Sizes (Select standard or enter comma-separated Other) *</label>
+            <div id="owner-std-sizes" class="flex flex-wrap gap-2 mt-1"></div>
+            <div class="mt-2.5">
+              <label class="lbl">Other Sizes (Strict comma format: XL,XXL,S,M)</label>
+              <input id="dress-other-sizes" type="text" class="inp" placeholder="e.g. XL,XXL,S,M" />
+            </div>
+          </div>
+
+          <button type="submit" class="vh-btn btn-primary w-full mt-1">Publish Outfit →</button>
+        </form>
+      </div>
+
+      <!-- TAB: SHOP ACCOUNT -->
+      <div id="owner-tab-shop" class="scroll-pane hidden p-4 flex flex-col gap-3">
+        <div class="vh-card p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="shop-acc-img" style="width:54px;height:54px;border-radius:18px;background:#FEF3C7;color:#78350F;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0;">🏪</div>
+            <div class="min-w-0">
+              <h3 id="shop-acc-name" class="text-base font-extrabold break-words">Shop Name</h3>
+              <p id="shop-acc-meta" class="text-xs text-sub mt-1 break-words">@shopid • City</p>
+              <span class="pill pill-amber mt-1">Verified Shop Owner</span>
+            </div>
+          </div>
+          <button type="button" onclick="openEditSheet('owner')" class="vh-btn pill-amber shrink-0" style="min-height:38px;padding:6px 12px;">Edit Account</button>
+        </div>
+
+        <div class="vh-card p-4 flex flex-col gap-2 text-xs">
+          <div class="flex justify-between gap-3" style="padding-bottom:8px;border-bottom:1px solid var(--line-soft);">
+            <span class="text-sub">Owner / Manager</span>
+            <strong id="shop-acc-owner" class="text-right">Owner</strong>
+          </div>
+          <div class="flex justify-between gap-3" style="padding-bottom:8px;border-bottom:1px solid var(--line-soft);">
+            <span class="text-sub">Contact Number</span>
+            <strong id="shop-acc-phone" class="text-right">Phone</strong>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-sub shrink-0">Store Address</span>
+            <strong id="shop-acc-addr" class="text-right break-words">Address</strong>
+          </div>
+        </div>
+
+        <div class="vh-card p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold">Cloud Sync (vastra-hub)</h3>
+            <p class="text-xs text-sub mt-1">Real-time multi-device sync</p>
+          </div>
+          <span class="sync-badge pill pill-indigo">☁️ Connecting...</span>
+        </div>
+
+        <div class="vh-card p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold">Store Live Status</h3>
+            <p id="shop-open-lbl" class="text-xs text-sub mt-1">Currently OPEN for orders</p>
+          </div>
+          <button type="button" id="shop-open-toggle" onclick="toggleShopStatus()" class="vh-btn btn-emerald shrink-0" style="min-height:40px;">OPEN</button>
+        </div>
+
+        <div class="vh-card p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="shop-acc-qr" style="width:54px;height:54px;border-radius:14px;background:var(--bg-soft);border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;overflow:hidden;flex-shrink:0;">No QR</div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold">Payment QR Code</h3>
+              <p class="text-xs text-sub mt-1">Shown to customers after online order approval</p>
+            </div>
+          </div>
+          <button type="button" onclick="openEditSheet('owner')" class="vh-btn btn-primary shrink-0" style="min-height:40px;">Update QR</button>
+        </div>
+
+        <!-- History -> Delivery Completed is Here -->
+        <div onclick="openHistorySheet('owner')" class="vh-card p-4 flex items-center justify-between gap-3" style="cursor:pointer;">
+          <div class="flex items-center gap-3 min-w-0">
+            <div style="width:46px;height:46px;border-radius:15px;background:var(--brand-emerald-soft);color:var(--brand-emerald);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📜</div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold">History</h3>
+              <p class="text-xs text-sub mt-1">Delivery Completed is Here</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="shop-hist-cnt" class="pill pill-emerald">0</span>
+            <span class="font-extrabold text-sub">→</span>
+          </div>
+        </div>
+
+        <div class="vh-card p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold">App Appearance</h3>
+            <p id="shop-theme-lbl" class="text-xs text-sub mt-1">Eye-Comfort Light Mode</p>
+          </div>
+          <button type="button" onclick="toggleTheme()" class="vh-btn btn-soft shrink-0" style="min-height:40px;">🌓 Switch Dark Mode</button>
+        </div>
+
+        <button type="button" onclick="logout()" class="vh-btn btn-danger w-full">Logout</button>
+      </div>
+
+      <!-- OWNER BOTTOM NAV -->
+      <nav id="owner-nav" class="bottom-bar">
+        <button type="button" class="nav-tab active" data-otab="orders" onclick="switchOwnerTab('orders')">
+          <span id="owner-dot" class="dot-alert hidden"></span>
+          <span style="font-size:18px;">💬</span><span>Orders</span>
+        </button>
+        <button type="button" class="nav-tab" data-otab="catalog" onclick="switchOwnerTab('catalog')">
+          <span style="font-size:18px;">🛍️</span><span>Catalog</span>
+        </button>
+        <button type="button" class="nav-tab" data-otab="add" onclick="switchOwnerTab('add')">
+          <span style="font-size:18px;">➕</span><span>Add</span>
+        </button>
+        <button type="button" class="nav-tab" data-otab="shop" onclick="switchOwnerTab('shop')">
+          <span style="font-size:18px;">🏪</span><span>Shop</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== MODAL: PLACE ORDER ==================== -->
+    <div id="modal-order" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 id="mo-title" class="text-base font-extrabold">Place Your Order</h3>
+            <p id="mo-sub" class="text-xs text-sub">Confirm details below</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-order')">✕</button>
+        </div>
+        <div class="sheet-body flex flex-col gap-3">
+          <div class="vh-soft p-3 flex items-center justify-between gap-3">
+            <div>
+              <h4 id="mo-dress" class="text-sm font-extrabold">Outfit</h4>
+              <p id="mo-meta" class="text-xs text-sub mt-1">Size • Shop</p>
+            </div>
+            <span id="mo-price" class="text-base font-extrabold text-brand">₹0</span>
+          </div>
+
+          <!-- BUY AT STORE FIELDS -->
+          <div id="mo-store-box" class="flex flex-col gap-3 hidden">
+            <div class="vh-soft p-3 text-xs">
+              <p class="font-extrabold text-brand">STORE ADDRESS & CONTACT</p>
+              <p id="mo-store-addr" class="mt-1">Address</p>
+              <p id="mo-store-phone" class="mt-1 font-bold">Contact: -</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="lbl">Your Name *</label>
+                <input id="mo-st-name" type="text" class="inp" />
+              </div>
+              <div>
+                <label class="lbl">Contact Number *</label>
+                <input id="mo-st-phone" type="tel" class="inp" />
+              </div>
+            </div>
+
+            <div>
+              <label class="lbl">Your Username (@id)</label>
+              <input id="mo-st-user" type="text" class="inp" readonly />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="lbl">Visit Date (Calendar) *</label>
+                <input id="mo-st-date" type="date" class="inp" />
+              </div>
+              <div>
+                <label class="lbl">Visit Time *</label>
+                <input id="mo-st-time" type="time" class="inp" value="17:00" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="cat-chip" onclick="setVisitTime('11:30')">11:30 AM</button>
+              <button type="button" class="cat-chip" onclick="setVisitTime('16:30')">04:30 PM</button>
+              <button type="button" class="cat-chip" onclick="setVisitTime('19:30')">07:30 PM</button>
+            </div>
+
+            <div>
+              <label class="lbl">Message for Shop Owner (Optional)</label>
+              <textarea id="mo-st-msg" rows="2" class="inp" placeholder="e.g. Please keep this size aside for me"></textarea>
+            </div>
+
+            <div class="p-3 text-xs font-bold" style="background:var(--brand-emerald-soft);color:var(--brand-emerald);border-radius:14px;">
+              🙏 Thank you for selecting <strong>Buy at Store</strong>! You're warmly welcome at our store.
+            </div>
+          </div>
+
+          <!-- BUY ONLINE FIELDS -->
+          <div id="mo-online-box" class="flex flex-col gap-3 hidden">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="lbl">Receiver Name *</label>
+                <input id="mo-on-name" type="text" class="inp" />
+              </div>
+              <div>
+                <label class="lbl">Contact Number *</label>
+                <input id="mo-on-phone" type="tel" class="inp" />
+              </div>
+            </div>
+
+            <div>
+              <label class="lbl">Complete Delivery Address *</label>
+              <textarea id="mo-on-addr" rows="2" class="inp" placeholder="House/Flat no, building, street, landmark, pincode"></textarea>
+            </div>
+
+            <div>
+              <label class="lbl">Delivery Note (Optional)</label>
+              <input id="mo-on-msg" type="text" class="inp" placeholder="e.g. Call before reaching gate" />
+            </div>
+
+            <div class="p-3 text-xs font-semibold" style="background:var(--brand-indigo-soft);color:var(--brand-indigo);border-radius:14px;">
+              ⏱️ Note: Once the shop owner accepts your order, a <strong>30-second QR payment window</strong> will unlock in your Orders tab.
+            </div>
+          </div>
+
+          <button type="button" onclick="confirmPlaceOrder()" class="vh-btn btn-primary w-full mt-1">Place Order Now →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: QR PAYMENT & UTR ==================== -->
+    <div id="modal-qr" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 class="text-base font-extrabold">Scan QR & Upload Proof</h3>
+            <p class="text-xs text-ok font-bold">⏸️ Timer paused while paying (restarts 00:30 if closed)</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeQrSheet()">✕</button>
+        </div>
+        <div class="sheet-body flex flex-col gap-3">
+          <div class="vh-soft p-4 text-center">
+            <p id="qr-shop-lbl" class="text-sm font-extrabold">Shop Name</p>
+            <p id="qr-amt-lbl" class="text-xl font-extrabold text-brand mt-1">₹0</p>
+            <div id="qr-img-box" style="width:190px;height:190px;margin:12px auto;border-radius:18px;background:#FFFFFF;padding:10px;border:1px solid #CBD5E1;display:flex;align-items:center;justify-content:center;"></div>
+            <p class="text-xs text-sub">Scan via GPay / PhonePe / Paytm & enter 12-digit UTR</p>
+          </div>
+
+          <div>
+            <label class="lbl">12-Digit UPI Transaction / UTR Number *</label>
+            <input id="qr-utr" type="text" inputmode="numeric" maxlength="12" class="inp font-mono" placeholder="Enter exact 12-digit UTR" />
+          </div>
+
+          <div>
+            <label class="lbl">Upload Payment Screenshot *</label>
+            <input type="file" accept="image/*" onchange="pickQrScreenshot(this)" class="text-xs w-full" />
+            <div id="qr-ss-box" class="mt-2 hidden" style="max-height:140px;overflow:hidden;border-radius:14px;border:1px solid var(--line-soft);"></div>
+          </div>
+
+          <button type="button" onclick="submitPaymentProof()" class="vh-btn btn-emerald w-full">Submit Payment for Verification ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: OUT FOR DELIVERY DISPATCH ==================== -->
+    <div id="modal-dispatch" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 class="text-base font-extrabold">Out for Delivery</h3>
+            <p class="text-xs text-sub">Select courier app or local self-delivery</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-dispatch')">✕</button>
+        </div>
+        <div class="sheet-body flex flex-col gap-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="dm-courier" onclick="pickDispatchMode('Courier / App')" class="vh-btn btn-primary">🚚 Courier / App</button>
+            <button type="button" id="dm-self" onclick="pickDispatchMode('Local / Self Delivery')" class="vh-btn btn-soft">🛵 Self Delivery</button>
+          </div>
+
+          <div id="dm-courier-box" class="flex flex-col gap-3">
+            <div>
+              <label class="lbl">Delivery Partner *</label>
+              <select id="dm-partner" class="inp">
+                <option value="Shadowfax">Shadowfax</option>
+                <option value="Porter">Porter</option>
+                <option value="Delhivery">Delhivery</option>
+                <option value="Other Courier">Other Courier</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Tracking Link (URL) *</label>
+              <input id="dm-link" type="url" class="inp" placeholder="https://track.shadowfax.in/..." />
+            </div>
+            <div>
+              <label class="lbl">Tracking Code / AWB (Optional)</label>
+              <input id="dm-code" type="text" class="inp font-mono" placeholder="e.g. SFX982341" />
+            </div>
+          </div>
+
+          <div>
+            <label class="lbl">Message for Customer *</label>
+            <textarea id="dm-msg" rows="2" class="inp" placeholder="e.g. Parcel dispatched via Shadowfax, arriving today"></textarea>
+          </div>
+
+          <button type="button" onclick="saveDispatchInfo()" class="vh-btn btn-amber w-full">Save & Mark Out for Delivery →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: TRACK ORDER SHEET ==================== -->
+    <div id="modal-track" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 class="text-base font-extrabold">Live Parcel Tracking</h3>
+            <p id="tk-sub" class="text-xs text-sub">Tracking details</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-track')">✕</button>
+        </div>
+        <div id="tk-body" class="sheet-body flex flex-col gap-3"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: WHATSAPP SHARE SHEET ==================== -->
+    <div id="modal-wa" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 class="text-base font-extrabold">Send Tracking on WhatsApp</h3>
+            <p id="wa-sub" class="text-xs text-sub">Customer tracking message</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-wa')">✕</button>
+        </div>
+        <div id="wa-body" class="sheet-body flex flex-col gap-3"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: FULL ORDER RECEIPT ==================== -->
+    <div id="modal-receipt" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 id="rc-title" class="text-base font-extrabold">Order Receipt</h3>
+            <p id="rc-sub" class="text-xs font-bold text-brand">Details</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-receipt')">✕</button>
+        </div>
+        <div id="rc-body" class="sheet-body flex flex-col gap-3"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: STORE PROFILE & ID (FOR CUSTOMER) ==================== -->
+    <div id="modal-store-card" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 class="text-base font-extrabold">Store Profile & ID</h3>
+            <p class="text-xs text-sub">Verified Boutique Details</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-store-card')">✕</button>
+        </div>
+        <div id="sc-body" class="sheet-body flex flex-col gap-3"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CUSTOMER PROFILE & ID (FOR OWNER) ==================== -->
+    <div id="modal-cust-card" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 class="text-base font-extrabold">Customer Profile & ID</h3>
+            <p class="text-xs text-sub">Buyer Contact & Address Details</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-cust-card')">✕</button>
+        </div>
+        <div id="cc-body" class="sheet-body flex flex-col gap-3"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: HISTORY ("DELIVERY COMPLETED IS HERE") ==================== -->
+    <div id="modal-history" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 class="text-base font-extrabold">Delivery Completed is Here</h3>
+            <p id="hs-sub" class="text-xs text-sub">All completed delivery products</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-history')">✕</button>
+        </div>
+        <div id="hs-body" class="sheet-body flex flex-col gap-3"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: EDIT PROFILE / SHOP ==================== -->
+    <div id="modal-edit" class="sheet-mask hidden">
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div>
+            <h3 id="ed-title" class="text-base font-extrabold">Edit Profile</h3>
+            <p class="text-xs text-sub">Update photo, contact & details</p>
+          </div>
+          <button type="button" class="sheet-close" onclick="closeSheet('modal-edit')">✕</button>
+        </div>
+        <form onsubmit="saveProfileEdit(event)" class="sheet-body flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <div id="ed-img-box" style="width:58px;height:58px;border-radius:18px;background:var(--bg-soft);border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0;">👤</div>
+            <div class="flex-1">
+              <label class="lbl">Change Profile / Shop Photo</label>
+              <input type="file" accept="image/*" onchange="uploadImg(this, 'epAvatar', 'ed-img-box')" class="text-xs w-full" />
+            </div>
+          </div>
+
+          <div>
+            <label id="ed-name-lbl" class="lbl">Name *</label>
+            <input id="ed-name" type="text" class="inp" required />
+          </div>
+
+          <div id="ed-owner-box" class="hidden">
+            <label class="lbl">Owner / Manager Name *</label>
+            <input id="ed-owner" type="text" class="inp" />
+          </div>
+
+          <div>
+            <label class="lbl">Contact Number *</label>
+            <input id="ed-phone" type="tel" class="inp" required />
+          </div>
+
+          <div>
+            <label class="lbl">City / Area *</label>
+            <input id="ed-city" type="text" class="inp" required />
+          </div>
+
+          <div id="ed-addr-box" class="hidden">
+            <label class="lbl">Full Store Address *</label>
+            <input id="ed-addr" type="text" class="inp" />
+          </div>
+
+          <div id="ed-qr-box" class="hidden vh-soft p-3">
+            <label class="lbl">Shop Payment QR Image</label>
+            <div class="flex items-center gap-3 mt-1">
+              <div id="ed-qr-img" style="width:54px;height:54px;border-radius:12px;background:var(--bg-card);border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:10px;overflow:hidden;flex-shrink:0;">No QR</div>
+              <input type="file" accept="image/*" onchange="uploadImg(this, 'epQr', 'ed-qr-img')" class="text-xs flex-1" />
+            </div>
+          </div>
+
+          <button type="submit" class="vh-btn btn-primary w-full mt-1">Save Changes ✓</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: IMAGE ZOOM ==================== -->
+    <div id="modal-zoom" onclick="closeSheet('modal-zoom')" class="sheet-mask hidden" style="justify-content:center;align-items:center;padding:16px;">
+      <button type="button" onclick="closeSheet('modal-zoom')" class="vh-btn pill-light mb-2" style="min-height:36px;">✕ Close</button>
+      <img id="zm-img" src="" alt="Preview" onclick="event.stopPropagation()" style="max-height:74vh;max-width:100%;border-radius:20px;object-fit:contain;" />
+      <p id="zm-cap" class="text-xs mt-2 text-center" style="color:#E2E8F0;"></p>
+    </div>
+
+    <!-- TOAST -->
+    <div id="vh-toast" class="hidden"></div>
+  </div>
+
+  <script>
+    // ==================== FIREBASE CONFIGURATION (vastra-hub) ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBt4wx0UdoTn0WDX1i0G8BtE0iOLXSj6NQ",
+      authDomain: "vastra-hub.firebaseapp.com",
+      projectId: "vastra-hub",
+      storageBucket: "vastra-hub.firebasestorage.app",
+      messagingSenderId: "133805814154",
+      appId: "1:133805814154:web:dd505a70af4220db251873",
+      measurementId: "G-4DTSKM82TE"
+    };
+
+    const STORAGE_KEY = 'vastrahub_boutique_v4';
+    const STD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '28', '30', '32', '34', '36', 'Free Size'];
+
+    let fsDb = null;
+    let cloudLive = false;
+
+    function setSyncBadge(state, label) {
+      document.querySelectorAll('.sync-badge').forEach(b => {
+        b.textContent = label;
+        b.className = 'sync-badge pill ' + (state === 'live' ? 'pill-emerald' : state === 'offline' ? 'pill-amber' : 'pill-indigo');
+      });
+    }
+
+    function createOutfitSvg(c1, c2, title, sub) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+        <rect width="400" height="500" fill="url(#g)"/>
+        <circle cx="200" cy="195" r="76" fill="rgba(255,255,255,0.14)"/>
+        <path d="M200 135l58 34-14 24-22-12v78h-44v-78l-22 12-14-24z" fill="#FFFFFF" opacity="0.92"/>
+        <text x="200" y="325" font-family="sans-serif" font-size="23" font-weight="800" fill="#FFFFFF" text-anchor="middle">${title}</text>
+        <text x="200" y="356" font-family="sans-serif" font-size="14" font-weight="600" fill="#FDE68A" text-anchor="middle">${sub}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function createQrSvg(shopLabel) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+        <rect width="220" height="220" fill="#FFFFFF"/>
+        <rect x="16" y="16" width="54" height="54" fill="none" stroke="#111827" stroke-width="8"/>
+        <rect x="30" y="30" width="26" height="26" fill="#111827"/>
+        <rect x="150" y="16" width="54" height="54" fill="none" stroke="#111827" stroke-width="8"/>
+        <rect x="164" y="30" width="26" height="26" fill="#111827"/>
+        <rect x="16" y="150" width="54" height="54" fill="none" stroke="#111827" stroke-width="8"/>
+        <rect x="30" y="164" width="26" height="26" fill="#111827"/>
+        <g fill="#111827">
+          <rect x="88" y="24" width="14" height="14"/><rect x="116" y="24" width="14" height="28"/>
+          <rect x="88" y="54" width="28" height="14"/><rect x="24" y="88" width="28" height="14"/>
+          <rect x="68" y="88" width="14" height="42"/><rect x="96" y="96" width="28" height="28"/>
+          <rect x="140" y="88" width="42" height="14"/><rect x="168" y="116" width="28" height="28"/>
+          <rect x="88" y="144" width="14" height="42"/><rect x="118" y="158" width="42" height="14"/>
+          <rect x="144" y="182" width="42" height="14"/>
+        </g>
+        <text x="110" y="213" font-family="sans-serif" font-size="10" font-weight="800" fill="#2F3E75" text-anchor="middle">${shopLabel}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    let db = {
+      darkMode: false,
+      session: null,
+      users: [],
+      shops: [],
+      dresses: [],
+      orders: []
+    };
+    let uploads = { regAvatar: '', regQr: '', epAvatar: '', epQr: '', dressPhotos: [], qrSs: '' };
+    let currentAuthRole = 'customer';
+    let feedCategory = 'ALL';
+    let activePdpId = null;
+    let activePdpIndex = 0;
+    let activePdpSize = '';
+    let orderSheetMode = 'Buy at Store';
+    let qrModalOrderId = null;
+    let dispatchModalOrderId = null;
+    let dispatchMode = 'Courier / App';
+    let ownerOrderFilter = 'ALL';
+    let ownerSizeSet = new Set(['M', 'L', 'XL']);
+    let editTargetRole = 'customer';
+
+    const el = id => document.getElementById(id);
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function toast(msg) {
+      const box = el('vh-toast');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function saveLocalCache() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+    }
+
+    function pushDoc(colName, docObj) {
+      if (!fsDb || !docObj || !docObj.id) return;
+      try {
+        const clean = JSON.parse(JSON.stringify(docObj));
+        fsDb.collection(colName).doc(String(docObj.id)).set(clean, { merge: true }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function deleteDocRemote(colName, docId) {
+      if (!fsDb || !docId) return;
+      try {
+        fsDb.collection(colName).doc(String(docId)).delete().catch(() => {});
+      } catch (e) {}
+    }
+
+    function persist(syncTarget) {
+      saveLocalCache();
+      if (!fsDb || !syncTarget) return;
+      if (syncTarget.user) pushDoc('users', Object.assign({ accountRole: 'customer' }, syncTarget.user));
+      if (syncTarget.shop) pushDoc('users', Object.assign({ accountRole: 'owner' }, syncTarget.shop));
+      if (syncTarget.outfit) pushDoc('outfits', syncTarget.outfit);
+      if (syncTarget.deleteOutfitId) deleteDocRemote('outfits', syncTarget.deleteOutfitId);
+      if (syncTarget.order) pushDoc('orders', syncTarget.order);
+    }
+
+    function seedDefaults() {
+      db.shops = [{
+        id: 'shop_1',
+        name: 'Shaikhs Wear Boutique',
+        owner: 'Imran Shaikh',
+        username: 'shaikhwear',
+        phone: '9876543210',
+        city: 'Ulhasnagar',
+        address: 'Shop 12, Gajan Market, Sector 25, Ulhasnagar',
+        password: '1234',
+        avatar: '',
+        qrImage: createQrSvg('Shaikhs Wear UPI'),
+        isOpen: true
+      }];
+      db.users = [{
+        id: 'cust_1',
+        name: 'Aayan Khan',
+        username: 'aayan09',
+        phone: '9822011223',
+        city: 'Ulhasnagar',
+        password: '1234',
+        avatar: '',
+        strikes: 0
+      }];
+      db.dresses = [
+        {
+          id: 'dr_1',
+          shopId: 'shop_1',
+          title: 'Royal Festive Silk Kurta',
+          category: 'Men',
+          price: 1199,
+          inStock: true,
+          sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+          photos: [
+            createOutfitSvg('#2F3E75', '#4C62B0', 'Festive Silk Kurta', 'Cotton Silk • Men'),
+            createOutfitSvg('#1E293B', '#B45309', 'Neckline Detail', 'Mandarin Collar • Men')
+          ]
+        },
+        {
+          id: 'dr_2',
+          shopId: 'shop_1',
+          title: 'Chanderi Floral Anarkali Set',
+          category: 'Women',
+          price: 1650,
+          inStock: true,
+          sizes: ['XS', 'S', 'M', 'L', 'XL'],
+          photos: [
+            createOutfitSvg('#831843', '#BE185D', 'Floral Anarkali Set', 'Handloom Dupatta • Women')
+          ]
+        }
+      ];
+      saveLocalCache();
+    }
+
+    function hydrate() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.shops) && parsed.shops.length) {
+            db = Object.assign(db, parsed);
+            return;
+          }
+        }
+      } catch (e) {}
+      seedDefaults();
+    }
+
+    function refreshActiveViews() {
+      const cust = currentCustomer();
+      if (cust) {
+        refreshCustomerUI(cust);
+        refreshShopDropdown();
+        renderFeed();
+        renderShops();
+        renderCustomerOrders();
+      }
+      const shop = currentShop();
+      if (shop) {
+        refreshOwnerUI(shop);
+        renderOwnerOrders();
+        renderOwnerCatalog();
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (typeof firebase === 'undefined') {
+          setSyncBadge('offline', '💾 Local Cache');
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        fsDb = firebase.firestore();
+
+        // Real-time listener: 'users' (both customers & shop owners)
+        fsDb.collection('users').onSnapshot(snap => {
+          cloudLive = true;
+          setSyncBadge('live', '☁️ Cloud Live');
+          if (snap.empty) {
+            db.users.forEach(u => pushDoc('users', Object.assign({ accountRole: 'customer' }, u)));
+            db.shops.forEach(s => pushDoc('users', Object.assign({ accountRole: 'owner' }, s)));
+            return;
+          }
+          const remoteCust = [];
+          const remoteShops = [];
+          snap.forEach(doc => {
+            const data = doc.data();
+            if (!data || !data.id) return;
+            if (data.accountRole === 'owner') remoteShops.push(data);
+            else remoteCust.push(data);
+          });
+          if (remoteCust.length) db.users = remoteCust;
+          if (remoteShops.length) db.shops = remoteShops;
+          saveLocalCache();
+          refreshActiveViews();
+        }, () => {
+          setSyncBadge('offline', '💾 Local Cache');
+        });
+
+        // Real-time listener: 'outfits'
+        fsDb.collection('outfits').onSnapshot(snap => {
+          cloudLive = true;
+          setSyncBadge('live', '☁️ Cloud Live');
+          if (snap.empty) {
+            db.dresses.forEach(d => pushDoc('outfits', d));
+            return;
+          }
+          const remoteOutfits = [];
+          snap.forEach(doc => {
+            const data = doc.data();
+            if (data && data.id) remoteOutfits.push(data);
+          });
+          db.dresses = remoteOutfits;
+          saveLocalCache();
+          refreshActiveViews();
+        }, () => {});
+
+        // Real-time listener: 'orders'
+        fsDb.collection('orders').onSnapshot(snap => {
+          cloudLive = true;
+          setSyncBadge('live', '☁️ Cloud Live');
+          const remoteOrders = [];
+          snap.forEach(doc => {
+            const data = doc.data();
+            if (data && data.id) remoteOrders.push(data);
+          });
+          remoteOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          db.orders = remoteOrders;
+          saveLocalCache();
+          refreshActiveViews();
+        }, () => {});
+      } catch (e) {
+        setSyncBadge('offline', '💾 Local Cache');
+      }
+    }
+
+    function syncTheme() {
+      document.documentElement.classList.toggle('dark', !!db.darkMode);
+      const txt = db.darkMode ? 'High-Contrast Dark Mode' : 'Eye-Comfort Light Mode';
+      if (el('cust-theme-lbl')) el('cust-theme-lbl').textContent = txt;
+      if (el('shop-theme-lbl')) el('shop-theme-lbl').textContent = txt;
+    }
+
+    function toggleTheme() {
+      db.darkMode = !db.darkMode;
+      syncTheme();
+      saveLocalCache();
+      toast(db.darkMode ? 'Dark Mode Enabled' : 'Light Mode Enabled');
+    }
+
+    function showScreen(id) {
+      ['screen-welcome', 'screen-auth', 'screen-customer', 'screen-owner'].forEach(s => {
+        el(s).classList.toggle('hidden', s !== id);
+      });
+    }
+
+    function closeSheet(id) { el(id).classList.add('hidden'); }
+
+    const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+    function initPasswordIcons() {
+      ['login-pass', 'reg-pass', 'reg-confirm'].forEach(id => {
+        const inp = el(id);
+        if (!inp) return;
+        inp.type = 'password';
+        const btn = inp.parentElement && inp.parentElement.querySelector('.pw-btn');
+        if (btn) btn.innerHTML = EYE_OPEN_SVG;
+      });
+    }
+
+    function togglePassword(id, btn) {
+      const inp = el(id);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+    }
+
+    function resizeImageFile(file, maxSide, cb) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * ratio);
+          c.height = Math.round(img.height * ratio);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          cb(c.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function uploadImg(input, key, previewId) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      resizeImageFile(file, 480, url => {
+        uploads[key] = url;
+        const box = el(previewId);
+        if (box) box.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;" />`;
+      });
+    }
+
+    // ==================== AUTH ====================
+    function openAuth(role) {
+      currentAuthRole = role;
+      const isOwner = role === 'owner';
+      el('auth-role-pill').textContent = isOwner ? 'Shop Owner Portal' : 'Customer Portal';
+      el('reg-name-lbl').textContent = isOwner ? 'Shop / Boutique Name *' : 'Full Name *';
+      el('reg-photo-lbl').textContent = isOwner ? 'Shop Logo / Photo (Optional)' : 'Profile Photo (Optional)';
+      el('reg-owner-field').classList.toggle('hidden', !isOwner);
+      el('reg-addr-field').classList.toggle('hidden', !isOwner);
+      el('reg-qr-field').classList.toggle('hidden', !isOwner);
+      uploads.regAvatar = '';
+      uploads.regQr = '';
+      el('reg-photo-box').innerHTML = isOwner ? '🏪' : '👤';
+      el('reg-qr-box').innerHTML = 'No QR';
+      initPasswordIcons();
+      switchAuthMode('login');
+      showScreen('screen-auth');
+    }
+
+    function switchAuthMode(mode) {
+      const isLogin = mode === 'login';
+      el('form-login').classList.toggle('hidden', !isLogin);
+      el('form-register').classList.toggle('hidden', isLogin);
+      el('auth-tab-login').className = isLogin ? 'vh-btn btn-primary' : 'vh-btn';
+      el('auth-tab-reg').className = !isLogin ? 'vh-btn btn-primary' : 'vh-btn';
+      el('auth-title').textContent = (currentAuthRole === 'owner' ? 'Shop Owner ' : 'Customer ') + (isLogin ? 'Sign In' : 'Create Account');
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const uname = el('login-user').value.trim().replace(/^@/, '').toLowerCase();
+      const pw = el('login-pass').value;
+      if (currentAuthRole === 'customer') {
+        const u = db.users.find(x => x.username.toLowerCase() === uname && x.password === pw);
+        if (!u) return toast('Invalid customer username or password');
+        db.session = { role: 'customer', id: u.id };
+        saveLocalCache();
+        launchCustomer();
+      } else {
+        const s = db.shops.find(x => x.username.toLowerCase() === uname && x.password === pw);
+        if (!s) return toast('Invalid shop owner username or password');
+        db.session = { role: 'owner', id: s.id };
+        saveLocalCache();
+        launchOwner();
+      }
+    }
+
+    function submitRegister(e) {
+      e.preventDefault();
+      const name = el('reg-name').value.trim();
+      const uname = el('reg-user').value.trim().replace(/^@/, '');
+      const phone = el('reg-phone').value.trim();
+      const city = el('reg-city').value.trim();
+      const pw = el('reg-pass').value;
+      const cf = el('reg-confirm').value;
+
+      if (!name || !uname || !phone || !city) return toast('Please fill all required fields');
+      if (pw.length < 4) return toast('Password must be at least 4 characters');
+      if (pw !== cf) return toast('Passwords do not match');
+
+      if (currentAuthRole === 'customer') {
+        if (db.users.some(u => u.username.toLowerCase() === uname.toLowerCase())) {
+          return toast('Customer username already exists');
+        }
+        const user = { id: 'cust_' + Date.now(), name, username: uname, phone, city, password: pw, avatar: uploads.regAvatar || '', strikes: 0 };
+        db.users.push(user);
+        db.session = { role: 'customer', id: user.id };
+        persist({ user });
+        launchCustomer();
+      } else {
+        const owner = el('reg-owner').value.trim();
+        const address = el('reg-addr').value.trim();
+        if (!owner || !address) return toast('Owner name and store address are required');
+        if (db.shops.some(s => s.username.toLowerCase() === uname.toLowerCase())) {
+          return toast('Shop username already exists');
+        }
+        const shop = {
+          id: 'shop_' + Date.now(), name, owner, username: uname, phone, city, address, password: pw,
+          avatar: uploads.regAvatar || '', qrImage: uploads.regQr || createQrSvg(name), isOpen: true
+        };
+        db.shops.push(shop);
+        db.session = { role: 'owner', id: shop.id };
+        persist({ shop });
+        launchOwner();
+      }
+      toast('Account created & synced!');
+    }
+
+    function logout() {
+      db.session = null;
+      saveLocalCache();
+      showScreen('screen-welcome');
+    }
+
+    function currentCustomer() {
+      return db.session && db.session.role === 'customer' ? db.users.find(u => u.id === db.session.id) : null;
+    }
+
+    function currentShop() {
+      return db.session && db.session.role === 'owner' ? db.shops.find(s => s.id === db.session.id) : null;
+    }
+
+    // ==================== CUSTOMER FLOW ====================
+    function launchCustomer() {
+      const u = currentCustomer();
+      if (!u) return showScreen('screen-welcome');
+      refreshCustomerUI(u);
+      refreshShopDropdown();
+      switchCustTab('home');
+      showScreen('screen-customer');
+    }
+
+    function refreshCustomerUI(u) {
+      el('cust-hdr-img').innerHTML = u.avatar ? `<img src="${u.avatar}" />` : '👤';
+      el('cust-hdr-name').textContent = u.name;
+      el('cust-hdr-city').textContent = `📍 ${u.city}`;
+
+      el('cust-acc-img').innerHTML = u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '👤';
+      el('cust-acc-name').textContent = u.name;
+      el('cust-acc-meta').textContent = `@${u.username} • ${u.phone} • ${u.city}`;
+
+      const doneCount = db.orders.filter(o => o.customerId === u.id && o.status === 'Delivered').length;
+      el('cust-hist-cnt').textContent = String(doneCount);
+
+      const st = el('cust-strike-alert');
+      if (u.strikes > 0) {
+        st.textContent = `⚠️ Account Notice: ${u.strikes} invalid/fake payment strike(s) recorded.`;
+        st.classList.remove('hidden');
+      } else {
+        st.classList.add('hidden');
+      }
+    }
+
+    function switchCustTab(tab) {
+      ['home', 'pdp', 'shops', 'orders', 'account'].forEach(t => {
+        el('cust-tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('#cust-nav .nav-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.ctab === tab);
+      });
+      if (tab === 'home') renderFeed();
+      if (tab === 'shops') renderShops();
+      if (tab === 'orders') renderCustomerOrders();
+      if (tab === 'account') { const u = currentCustomer(); if (u) refreshCustomerUI(u); }
+    }
+
+    function refreshShopDropdown() {
+      const sel = el('cust-shop-sel');
+      const cur = sel.value || 'ALL';
+      sel.innerHTML = `<option value="ALL">All Shops</option>` + db.shops.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+      sel.value = cur;
+    }
+
+    function pickCategory(cat, btn) {
+      feedCategory = cat;
+      document.querySelectorAll('#cust-tab-home .cat-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const q = (el('cust-search').value || '').trim().toLowerCase();
+      const sFilter = el('cust-shop-sel').value || 'ALL';
+      const items = db.dresses.filter(d => {
+        const s = db.shops.find(x => x.id === d.shopId);
+        if (feedCategory !== 'ALL' && d.category !== feedCategory) return false;
+        if (sFilter !== 'ALL' && d.shopId !== sFilter) return false;
+        if (q) {
+          const text = `${d.title} ${d.category} ${s ? s.name + ' ' + s.city : ''}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const box = el('cust-feed');
+      if (!items.length) {
+        box.innerHTML = `<div class="vh-card p-4 text-center text-xs text-sub" style="grid-column:1/-1;">No outfits found for this filter.</div>`;
+        return;
+      }
+
+      box.innerHTML = items.map(d => {
+        const s = db.shops.find(x => x.id === d.shopId);
+        const img = (d.photos && d.photos[0]) || createOutfitSvg('#2F3E75', '#4C62B0', d.title, d.category);
+        return `
+          <div onclick="openPdp('${d.id}')" class="dress-card" style="cursor:pointer;">
+            <div class="dress-img-wrap">
+              <img src="${img}" alt="${esc(d.title)}" />
+              <span class="pill pill-light" style="position:absolute;top:8px;left:8px;">${esc(d.category)}</span>
+              ${!d.inStock ? `<span class="pill pill-rose" style="position:absolute;bottom:8px;left:8px;">Out of Stock</span>` : ''}
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold break-words">${esc(d.title)}</h3>
+                <p class="text-xs text-sub mt-1 break-words">🏪 ${esc(s ? s.name : 'Boutique')}</p>
+              </div>
+              <div class="flex items-center justify-between mt-2">
+                <span class="text-sm font-extrabold text-brand">₹${d.price}</span>
+                <span class="text-xs text-sub">${d.sizes.length} sizes</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openPdp(dressId) {
+      const d = db.dresses.find(x => x.id === dressId);
+      if (!d) return;
+      activePdpId = d.id;
+      activePdpIndex = 0;
+      activePdpSize = d.sizes[0] || '';
+
+      const photos = (d.photos && d.photos.length) ? d.photos : [createOutfitSvg('#2F3E75', '#4C62B0', d.title, d.category)];
+      el('pdp-img').src = photos[0];
+      el('pdp-counter').textContent = `1 / ${photos.length}`;
+      renderPdpThumbs(photos, 0);
+
+      el('pdp-cat').textContent = d.category;
+      el('pdp-stock').textContent = d.inStock ? 'In Stock' : 'Out of Stock';
+      el('pdp-stock').className = d.inStock ? 'pill pill-emerald' : 'pill pill-rose';
+      el('pdp-title').textContent = d.title;
+      el('pdp-price').textContent = `₹${d.price}`;
+
+      renderPdpSizes(d);
+
+      el('pdp-store-btn').disabled = !d.inStock;
+      el('pdp-online-btn').disabled = !d.inStock;
+      el('pdp-store-btn').style.opacity = d.inStock ? '1' : '0.5';
+      el('pdp-online-btn').style.opacity = d.inStock ? '1' : '0.5';
+
+      const s = db.shops.find(x => x.id === d.shopId);
+      if (s) {
+        el('pdp-shop-img').innerHTML = s.avatar ? `<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '🏪';
+        el('pdp-shop-name').textContent = s.name;
+        el('pdp-shop-sub').textContent = `📍 ${s.city} • Store ID: @${s.username}`;
+      }
+
+      switchCustTab('pdp');
+    }
+
+    function renderPdpThumbs(photos, activeIdx) {
+      el('pdp-thumbs').innerHTML = photos.map((src, i) => `
+        <button type="button" onclick="setPdpPhoto(${i})" style="width:56px;height:56px;border-radius:12px;overflow:hidden;flex-shrink:0;border:2px solid ${i === activeIdx ? '#2F3E75' : 'var(--line-soft)'};">
+          <img src="${src}" style="width:100%;height:100%;object-fit:cover;" />
+        </button>`).join('');
+    }
+
+    function setPdpPhoto(i) {
+      const d = db.dresses.find(x => x.id === activePdpId);
+      if (!d || !d.photos || !d.photos[i]) return;
+      activePdpIndex = i;
+      el('pdp-img').src = d.photos[i];
+      el('pdp-counter').textContent = `${i + 1} / ${d.photos.length}`;
+      renderPdpThumbs(d.photos, i);
+    }
+
+    function zoomPdpImg() {
+      const d = db.dresses.find(x => x.id === activePdpId);
+      if (!d) return;
+      const src = (d.photos && d.photos[activePdpIndex]) || el('pdp-img').src;
+      openZoom(src, d.title);
+    }
+
+    function renderPdpSizes(d) {
+      el('pdp-size-lbl').textContent = `Selected: ${activePdpSize || '-'}`;
+      el('pdp-sizes').innerHTML = d.sizes.map(sz => `
+        <button type="button" onclick="selectPdpSize('${esc(sz)}')" class="size-pill ${sz === activePdpSize ? 'active' : ''}">${esc(sz)}</button>
+      `).join('');
+    }
+
+    function selectPdpSize(sz) {
+      activePdpSize = sz;
+      const d = db.dresses.find(x => x.id === activePdpId);
+      if (d) renderPdpSizes(d);
+    }
+
+    function filterShopItems() {
+      const d = db.dresses.find(x => x.id === activePdpId);
+      if (!d) return;
+      el('cust-shop-sel').value = d.shopId;
+      switchCustTab('home');
+    }
+
+    function openPdpShopModal() {
+      const d = db.dresses.find(x => x.id === activePdpId);
+      if (d) openStoreProfile(d.shopId);
+    }
+
+    (function bindPdpSwipe() {
+      let startX = 0;
+      const stage = el('pdp-gallery-stage');
+      if (!stage) return;
+      stage.addEventListener('touchstart', e => {
+        if (e.touches && e.touches[0]) startX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener('touchend', e => {
+        const d = db.dresses.find(x => x.id === activePdpId);
+        if (!d || !d.photos || d.photos.length < 2) return;
+        const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
+        const diff = endX - startX;
+        if (Math.abs(diff) < 36) return;
+        const next = diff < 0
+          ? (activePdpIndex + 1) % d.photos.length
+          : (activePdpIndex - 1 + d.photos.length) % d.photos.length;
+        setPdpPhoto(next);
+      }, { passive: true });
+    })();
+
+    function renderShops() {
+      el('cust-shops-list').innerHTML = db.shops.map(s => `
+        <div onclick="openStoreProfile('${s.id}')" class="vh-card p-4 flex items-center justify-between gap-3" style="cursor:pointer;">
+          <div class="flex items-center gap-3 min-w-0">
+            <div style="width:50px;height:50px;border-radius:16px;background:#FEF3C7;color:#78350F;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0;">
+              ${s.avatar ? `<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '🏪'}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm font-extrabold text-brand underline break-words">${esc(s.name)}</h3>
+                <span class="pill ${s.isOpen !== false ? 'pill-emerald' : 'pill-rose'}">${s.isOpen !== false ? 'OPEN' : 'CLOSED'}</span>
+              </div>
+              <p class="text-xs font-bold mt-1">Store ID: @${esc(s.username)} • 📞 ${esc(s.phone)}</p>
+              <p class="text-xs text-sub mt-1 break-words">📍 ${esc(s.address)}, ${esc(s.city)}</p>
+            </div>
+          </div>
+          <span class="font-extrabold text-brand">→</span>
+        </div>`).join('');
+    }
+
+    // ==================== STORE PROFILE & CUSTOMER PROFILE MODALS ====================
+    function openStoreProfile(shopId, ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      const s = db.shops.find(x => x.id === shopId);
+      if (!s) return toast('Store details unavailable');
+      const tel = String(s.phone || '').replace(/\D/g, '');
+      el('sc-body').innerHTML = `
+        <div class="vh-soft p-4 flex items-center gap-3">
+          <div style="width:60px;height:60px;border-radius:18px;background:#FEF3C7;color:#78350F;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0;">
+            ${s.avatar ? `<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '🏪'}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="text-base font-extrabold break-words">${esc(s.name)}</h4>
+              <span class="pill ${s.isOpen !== false ? 'pill-emerald' : 'pill-rose'}">${s.isOpen !== false ? 'OPEN' : 'CLOSED'}</span>
+            </div>
+            <p class="text-xs font-extrabold text-brand mt-1">Store ID: @${esc(s.username)}</p>
+            <p class="text-xs text-sub mt-1">Owner: ${esc(s.owner)}</p>
+          </div>
+        </div>
+        <div class="vh-soft p-4 flex flex-col gap-2 text-xs">
+          <div class="flex justify-between gap-2" style="padding-bottom:8px;border-bottom:1px solid var(--line-soft);">
+            <span class="text-sub">Contact Number</span>
+            <strong class="text-brand">${esc(s.phone)}</strong>
+          </div>
+          <div class="flex justify-between gap-3" style="padding-bottom:8px;border-bottom:1px solid var(--line-soft);">
+            <span class="text-sub">City / Area</span>
+            <strong class="text-right">${esc(s.city)}</strong>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-sub shrink-0">Store Address</span>
+            <strong class="text-right break-words">${esc(s.address)}</strong>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          ${tel ? `<a href="tel:${esc(tel)}" class="vh-btn btn-emerald">📞 Call Store</a>` : ''}
+          <button type="button" onclick="copyText('${esc(s.phone)}', 'Store Number')" class="vh-btn btn-primary">📋 Copy Number</button>
+        </div>`;
+      el('modal-store-card').classList.remove('hidden');
+    }
+
+    function openCustomerProfile(orderId, ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const u = db.users.find(x => x.id === o.customerId);
+      const tel = String(o.customerPhone || '').replace(/\D/g, '');
+      el('cc-body').innerHTML = `
+        <div class="vh-soft p-4 flex items-center gap-3">
+          <div style="width:60px;height:60px;border-radius:18px;background:var(--brand-indigo-soft);color:var(--brand-indigo);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0;">
+            ${u && u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '👤'}
+          </div>
+          <div class="min-w-0 flex-1">
+            <h4 class="text-base font-extrabold break-words">${esc(o.customerName)}</h4>
+            <p class="text-xs font-extrabold text-brand mt-1">Customer ID: @${esc(o.customerUsername)}</p>
+            <p class="text-xs text-sub mt-1">📍 ${esc(o.customerCity || (u ? u.city : '-'))}</p>
+          </div>
+        </div>
+        <div class="vh-soft p-4 flex flex-col gap-2 text-xs">
+          <div class="flex justify-between gap-2" style="padding-bottom:8px;border-bottom:1px solid var(--line-soft);">
+            <span class="text-sub">Contact Number</span>
+            <strong class="text-brand">${esc(o.customerPhone)}</strong>
+          </div>
+          <div class="flex justify-between gap-3" style="padding-bottom:8px;border-bottom:1px solid var(--line-soft);">
+            <span class="text-sub">Order Mode</span>
+            <strong>${esc(o.mode)}</strong>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-sub shrink-0">${o.mode === 'Buy at Store' ? 'Visit Date & Time' : 'Delivery Address'}</span>
+            <strong class="text-right break-words">${esc(o.mode === 'Buy at Store' ? o.visitSlot : o.deliveryAddress)}</strong>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          ${tel ? `<a href="tel:${esc(tel)}" class="vh-btn btn-emerald">📞 Call Customer</a>` : ''}
+          <button type="button" onclick="copyText('${esc(o.customerPhone)}', 'Customer Number')" class="vh-btn btn-primary">📋 Copy Number</button>
+        </div>`;
+      el('modal-cust-card').classList.remove('hidden');
+    }
+
+    // ==================== PLACE ORDER ====================
+    function openOrderSheet(mode) {
+      const u = currentCustomer();
+      const d = db.dresses.find(x => x.id === activePdpId);
+      if (!u || !d) return;
+      if (!activePdpSize) return toast('Please select one size first');
+      const s = db.shops.find(x => x.id === d.shopId);
+
+      orderSheetMode = mode;
+      const isStore = mode === 'Buy at Store';
+      el('mo-title').textContent = isStore ? 'Buy at Store' : 'Buy Online';
+      el('mo-sub').textContent = isStore ? 'Schedule your store visit' : 'Enter delivery details';
+      el('mo-dress').textContent = d.title;
+      el('mo-meta').textContent = `Size: ${activePdpSize} • ${s ? s.name : ''}`;
+      el('mo-price').textContent = `₹${d.price}`;
+
+      el('mo-store-box').classList.toggle('hidden', !isStore);
+      el('mo-online-box').classList.toggle('hidden', isStore);
+
+      if (isStore) {
+        el('mo-store-addr').textContent = s ? `${s.address}, ${s.city}` : '';
+        el('mo-store-phone').textContent = `Contact: ${s ? s.phone : ''}`;
+        el('mo-st-name').value = u.name;
+        el('mo-st-phone').value = u.phone;
+        el('mo-st-user').value = '@' + u.username;
+        const today = new Date().toISOString().split('T')[0];
+        el('mo-st-date').min = today;
+        el('mo-st-date').value = today;
+        el('mo-st-msg').value = '';
+      } else {
+        el('mo-on-name').value = u.name;
+        el('mo-on-phone').value = u.phone;
+        el('mo-on-addr').value = '';
+        el('mo-on-msg').value = '';
+      }
+
+      el('modal-order').classList.remove('hidden');
+    }
+
+    function setVisitTime(val) { el('mo-st-time').value = val; }
+
+    function confirmPlaceOrder() {
+      const u = currentCustomer();
+      const d = db.dresses.find(x => x.id === activePdpId);
+      if (!u || !d) return;
+      const s = db.shops.find(x => x.id === d.shopId);
+      const isStore = orderSheetMode === 'Buy at Store';
+
+      let cName = u.name, cPhone = u.phone, visitSlot = '', deliveryAddress = '', customerMessage = '';
+      if (isStore) {
+        cName = el('mo-st-name').value.trim();
+        cPhone = el('mo-st-phone').value.trim();
+        const dt = el('mo-st-date').value;
+        const tm = el('mo-st-time').value;
+        customerMessage = el('mo-st-msg').value.trim();
+        if (!cName || !cPhone || !dt || !tm) return toast('Enter name, phone, visit date & time');
+        visitSlot = `${dt} at ${tm}`;
+      } else {
+        cName = el('mo-on-name').value.trim();
+        cPhone = el('mo-on-phone').value.trim();
+        deliveryAddress = el('mo-on-addr').value.trim();
+        customerMessage = el('mo-on-msg').value.trim();
+        if (!cName || !cPhone || !deliveryAddress) return toast('Enter name, phone & full delivery address');
+      }
+
+      const newOrder = {
+        id: 'ord_' + Date.now(),
+        code: 'VH-' + Math.floor(1000 + Math.random() * 9000),
+        mode: orderSheetMode,
+        status: isStore ? 'Store Visit Requested' : 'Pending Approval',
+        customerId: u.id,
+        customerName: cName,
+        customerUsername: u.username,
+        customerPhone: cPhone,
+        customerCity: u.city,
+        shopId: s.id,
+        shopName: s.name,
+        shopPhone: s.phone,
+        shopCity: s.city,
+        shopAddress: s.address,
+        dressId: d.id,
+        dressTitle: d.title,
+        dressPhoto: (d.photos && d.photos[0]) || '',
+        size: activePdpSize,
+        price: d.price,
+        visitSlot,
+        deliveryAddress,
+        customerMessage,
+        createdAt: Date.now(),
+        expiresAt: null,
+        paymentPaused: false,
+        utr: '',
+        paymentScreenshot: '',
+        dispatch: null,
+        deliveredAt: null
+      };
+
+      db.orders.unshift(newOrder);
+      persist({ order: newOrder });
+      closeSheet('modal-order');
+      switchCustTab('orders');
+      toast(isStore ? 'Store visit scheduled!' : 'Order placed! Waiting for shop approval.');
+    }
+
+    // ==================== TRACKER & DELIVERY SHEETS ====================
+    function buildTracker(o) {
+      if (o.mode !== 'Buy Online') return '';
+      const steps = ['Placed', 'Paid', 'Packed', 'On Way', 'Delivered'];
+      let idx = 0;
+      if (o.status === 'Confirmed / Paid') idx = 1;
+      else if (o.status === 'Packed & Ready') idx = 2;
+      else if (o.status === 'Out for Delivery') idx = 3;
+      else if (o.status === 'Delivered') idx = 4;
+
+      return `
+        <div class="track-grid">
+          ${steps.map((lbl, i) => `
+            <div>
+              <div class="track-bar ${i <= idx ? 'done' : ''}"></div>
+              <div class="track-lbl ${i <= idx ? 'done' : ''}">${lbl}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function buildDispatchCard(o, isOwner) {
+      if (!o.dispatch) return '';
+      const d = o.dispatch;
+      return `
+        <div class="vh-soft p-3 text-xs flex flex-col gap-2" onclick="event.stopPropagation()">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-brand">🚚 ${esc(d.partner || d.mode)}</span>
+            ${d.code ? `<span class="pill pill-light font-mono">Code: ${esc(d.code)}</span>` : ''}
+          </div>
+          ${d.message ? `<p class="text-sub">"${esc(d.message)}"</p>` : ''}
+          <div class="flex flex-wrap gap-2 mt-1">
+            <button type="button" onclick="openTrackModal('${o.id}', event)" class="vh-btn btn-primary flex-1" style="min-height:40px;">📍 Track Order</button>
+            ${isOwner ? `<button type="button" onclick="openWaModal('${o.id}', event)" class="vh-btn btn-emerald flex-1" style="min-height:40px;">💬 Send on WhatsApp</button>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function cleanUrl(u) {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      return /^https?:\/\//i.test(s) ? s : 'https://' + s;
+    }
+
+    function openTrackModal(orderId, ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o || !o.dispatch) return;
+      const d = o.dispatch;
+      const url = cleanUrl(d.link);
+      el('tk-sub').textContent = `${o.code} • ${d.partner || d.mode}`;
+      el('tk-body').innerHTML = `
+        <div class="vh-soft p-4 flex flex-col gap-2 text-xs">
+          <div class="flex justify-between"><span class="text-sub">Delivery Partner</span><strong>${esc(d.partner || d.mode)}</strong></div>
+          ${d.code ? `<div class="flex justify-between"><span class="text-sub">Tracking Code / AWB</span><strong class="font-mono text-brand">${esc(d.code)}</strong></div>` : ''}
+          ${d.message ? `<div class="mt-1"><span class="text-sub">Note:</span><p class="font-bold mt-1">"${esc(d.message)}"</p></div>` : ''}
+          ${url ? `<div class="mt-1"><span class="text-sub">Tracking URL:</span><p class="font-mono text-brand break-words mt-1">${esc(url)}</p></div>` : ''}
+        </div>
+        ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="vh-btn btn-primary w-full">Open Live Tracking Link →</a>` : ''}
+        <div class="grid grid-cols-2 gap-2.5">
+          ${d.code ? `<button type="button" onclick="copyText('${esc(d.code)}', 'Tracking Code')" class="vh-btn btn-soft">📋 Copy Code</button>` : ''}
+          ${url ? `<button type="button" onclick="copyText('${esc(url)}', 'Tracking Link')" class="vh-btn btn-soft">🔗 Copy Link</button>` : ''}
+        </div>`;
+      el('modal-track').classList.remove('hidden');
+    }
+
+    function openWaModal(orderId, ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o || !o.dispatch) return;
+      const d = o.dispatch;
+      const url = cleanUrl(d.link);
+      let digits = String(o.customerPhone || '').replace(/\D/g, '');
+      if (digits.length === 10) digits = '91' + digits;
+
+      const msg = [
+        `Hello ${o.customerName}, your order *${o.code}* (${o.dressTitle} - Size ${o.size}) from *${o.shopName}* is Out for Delivery!`,
+        `Delivery via: ${d.partner || d.mode}`,
+        d.code ? `Tracking Code: ${d.code}` : '',
+        url ? `Track here: ${url}` : '',
+        d.message ? `Note: ${d.message}` : ''
+      ].filter(Boolean).join('\n');
+
+      const waHref = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+      el('wa-sub').textContent = `To: ${o.customerName} (${o.customerPhone})`;
+      el('wa-body').innerHTML = `
+        <div class="vh-soft p-3 text-xs" style="white-space:pre-line;">${esc(msg)}</div>
+        <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="vh-btn btn-emerald w-full">Open WhatsApp & Send →</a>
+        <button type="button" onclick="copyText(${JSON.stringify(msg)}, 'WhatsApp Message')" class="vh-btn btn-soft w-full">📋 Copy Message</button>`;
+      el('modal-wa').classList.remove('hidden');
+    }
+
+    // ==================== CUSTOMER ORDERS & QR TIMER ====================
+    function fmtTimer(ms) {
+      const sec = Math.max(0, Math.ceil(ms / 1000));
+      return `00:${String(sec).padStart(2, '0')}`;
+    }
+
+    function renderCustomerOrders() {
+      const u = currentCustomer();
+      if (!u) return;
+      const mine = db.orders.filter(o => o.customerId === u.id);
+      const active = mine.filter(o => o.status !== 'Delivered');
+
+      el('cust-active-cnt').textContent = `${active.length} active`;
+      el('cust-dot').classList.toggle('hidden', !active.some(o => o.status === 'Order Accepted • Payment Pending'));
+      el('cust-hist-cnt').textContent = String(mine.filter(o => o.status === 'Delivered').length);
+
+      const box = el('cust-orders-list');
+      if (!active.length) {
+        box.innerHTML = `<div class="vh-card p-4 text-center text-xs text-sub">
+          <p>No active orders right now.</p>
+          <p class="text-ok font-bold mt-1">Completed deliveries move automatically to Account → History.</p>
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = active.map(o => {
+        const timeLbl = new Date(o.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        let statusPill = '', bodyHtml = '';
+
+        if (o.mode === 'Buy at Store') {
+          if (o.status === 'Store Visit Requested') {
+            statusPill = `<span class="pill pill-indigo">Visit Scheduled</span>`;
+            bodyHtml = `<div class="p-3 text-xs font-bold" style="background:var(--brand-emerald-soft);color:var(--brand-emerald);border-radius:14px;">🙏 Thank you for selecting <strong>Buy at Store</strong>! You're warmly welcome at our store (${esc(o.visitSlot)}).</div>`;
+          } else if (o.status === 'Store Visit Confirmed') {
+            statusPill = `<span class="pill pill-emerald">Visit Confirmed ✓</span>`;
+            bodyHtml = `<div class="p-3 text-xs font-bold" style="background:var(--brand-emerald-soft);color:var(--brand-emerald);border-radius:14px;">🎉 ${esc(o.shopName)} confirmed your visit for <strong>${esc(o.visitSlot)}</strong>!</div>`;
+          } else {
+            statusPill = `<span class="pill pill-rose">${esc(o.status)}</span>`;
+          }
+        } else {
+          if (o.status === 'Pending Approval') {
+            statusPill = `<span class="pill pill-indigo">Pending Approval</span>`;
+            bodyHtml = `<div class="vh-soft p-3 text-xs text-sub">Waiting for <strong>${esc(o.shopName)}</strong> to accept. <span class="text-brand font-bold">Payment method will unlock once accepted.</span></div>`;
+          } else if (o.status === 'Order Accepted • Payment Pending') {
+            const tStr = o.paymentPaused ? 'Paused • Paying' : (o.expiresAt ? fmtTimer(o.expiresAt - Date.now()) : '00:30');
+            statusPill = `<span class="pill pill-amber">Accepted • Pay Now</span>`;
+            bodyHtml = `
+              <div class="p-3 flex flex-col gap-2" style="background:#FEF3C7;color:#78350F;border-radius:16px;border:1px solid #F59E0B;" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-extrabold">Order Accepted! Complete QR Payment</p>
+                    <p style="font-size:11px;">Pauses while paying • Restarts 00:30 if closed</p>
+                  </div>
+                  <span data-timer="${o.id}" class="pill pill-light font-mono text-warn">${tStr}</span>
+                </div>
+                <button type="button" onclick="openQrSheet('${o.id}')" class="vh-btn btn-primary w-full" style="min-height:40px;">📲 Pay by QR & Upload SS</button>
+              </div>`;
+          } else if (o.status === 'Verifying Payment') {
+            statusPill = `<span class="pill pill-indigo">Verifying Payment</span>`;
+            bodyHtml = `<div class="vh-soft p-3 text-xs text-brand font-bold">✅ UTR <span class="font-mono">${esc(o.utr)}</span> & screenshot sent. Shop owner is verifying.</div>`;
+          } else if (['Confirmed / Paid', 'Packed & Ready', 'Out for Delivery'].includes(o.status)) {
+            statusPill = `<span class="pill pill-emerald">${esc(o.status)} ✓</span>`;
+            bodyHtml = `${buildTracker(o)}<div class="mt-2">${buildDispatchCard(o, false)}</div>`;
+          } else {
+            statusPill = `<span class="pill pill-rose">${esc(o.status)}</span>`;
+            bodyHtml = `<div class="p-3 text-xs font-bold" style="background:var(--brand-rose-soft);color:var(--brand-rose);border-radius:14px;">${esc(o.cancelNote || 'Order cancelled.')}</div>`;
+          }
+        }
+
+        return `
+          <div onclick="openReceipt('${o.id}', 'customer')" class="vh-card p-4 flex flex-col gap-2" style="cursor:pointer;">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                ${o.dressPhoto ? `<img src="${o.dressPhoto}" style="width:46px;height:46px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : ''}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-brand">${esc(o.code)}</span>
+                    <strong class="text-sm break-words">${esc(o.dressTitle)}</strong>
+                  </div>
+                  <span class="pill ${o.mode === 'Buy at Store' ? 'pill-indigo' : 'pill-amber'} mt-1">${esc(o.mode)}</span>
+                </div>
+              </div>
+              ${statusPill}
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-2" style="border-top:1px solid var(--line-soft);">
+              <span>Size: <strong>${esc(o.size)}</strong> • <strong>₹${o.price}</strong></span>
+              <span class="text-brand font-bold">Order Details (${timeLbl}) →</span>
+            </div>
+
+            <div class="vh-soft p-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="openStoreProfile('${o.shopId}', event)" class="font-extrabold text-brand underline text-left">🏪 ${esc(o.shopName)} →</button>
+                <span class="text-sub">Tap for Store ID</span>
+              </div>
+              <p class="text-sub mt-1 break-words">${o.mode === 'Buy at Store' ? `📅 ${esc(o.visitSlot)} • 📞 ${esc(o.shopPhone)}` : `📍 ${esc(o.deliveryAddress)}`}</p>
+            </div>
+
+            ${bodyHtml}
+          </div>`;
+      }).join('');
+    }
+
+    function openQrSheet(orderId) {
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o || o.status !== 'Order Accepted • Payment Pending') return;
+      const s = db.shops.find(x => x.id === o.shopId);
+
+      o.paymentPaused = true;
+      o.expiresAt = null;
+      persist({ order: o });
+      renderCustomerOrders();
+      renderOwnerOrders();
+
+      qrModalOrderId = o.id;
+      uploads.qrSs = '';
+      el('qr-shop-lbl').textContent = s ? s.name : o.shopName;
+      el('qr-amt-lbl').textContent = `Pay ₹${o.price}`;
+      const qrImg = (s && s.qrImage) ? s.qrImage : createQrSvg(o.shopName);
+      el('qr-img-box').innerHTML = `<img src="${qrImg}" onclick="openZoom('${qrImg}', 'Scan & Pay ₹${o.price}')" style="width:100%;height:100%;object-fit:contain;cursor:pointer;" />`;
+      el('qr-utr').value = '';
+      el('qr-ss-box').classList.add('hidden');
+      el('qr-ss-box').innerHTML = '';
+      el('modal-qr').classList.remove('hidden');
+    }
+
+    function closeQrSheet() {
+      if (qrModalOrderId) {
+        const o = db.orders.find(x => x.id === qrModalOrderId);
+        if (o && o.status === 'Order Accepted • Payment Pending') {
+          o.paymentPaused = false;
+          o.expiresAt = Date.now() + 30000;
+          persist({ order: o });
+          renderCustomerOrders();
+          renderOwnerOrders();
+          toast('Payment closed — 30s timer restarted');
+        }
+        qrModalOrderId = null;
+      }
+      closeSheet('modal-qr');
+    }
+
+    function pickQrScreenshot(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      resizeImageFile(f, 520, url => {
+        uploads.qrSs = url;
+        const box = el('qr-ss-box');
+        box.innerHTML = `<img src="${url}" style="width:100%;max-height:140px;object-fit:contain;" />`;
+        box.classList.remove('hidden');
+      });
+    }
+
+    function submitPaymentProof() {
+      const o = db.orders.find(x => x.id === qrModalOrderId);
+      if (!o) return;
+      const utr = (el('qr-utr').value || '').trim();
+      if (!/^\d{12}$/.test(utr)) return toast('Enter exact 12-digit numeric UTR');
+      if (db.orders.some(x => x.id !== o.id && x.utr === utr)) {
+        return toast('Duplicate UTR! This transaction ID was already used.');
+      }
+      if (!uploads.qrSs) return toast('Please upload payment screenshot');
+
+      o.utr = utr;
+      o.paymentScreenshot = uploads.qrSs;
+      o.status = 'Verifying Payment';
+      o.paymentPaused = false;
+      o.expiresAt = null;
+      qrModalOrderId = null;
+      persist({ order: o });
+      closeSheet('modal-qr');
+      renderCustomerOrders();
+      toast('Payment proof submitted for owner verification!');
+    }
+
+    // ==================== OWNER FLOW ====================
+    function launchOwner() {
+      const s = currentShop();
+      if (!s) return showScreen('screen-welcome');
+      refreshOwnerUI(s);
+      renderOwnerSizes();
+      switchOwnerTab('orders');
+      showScreen('screen-owner');
+    }
+
+    function refreshOwnerUI(s) {
+      el('shop-hdr-img').innerHTML = s.avatar ? `<img src="${s.avatar}" />` : '🏪';
+      el('shop-hdr-name').textContent = s.name;
+      el('shop-hdr-loc').textContent = `📍 ${s.address}, ${s.city}`;
+
+      el('shop-acc-img').innerHTML = s.avatar ? `<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '🏪';
+      el('shop-acc-name').textContent = s.name;
+      el('shop-acc-meta').textContent = `@${s.username} • ${s.city}`;
+      el('shop-acc-owner').textContent = s.owner;
+      el('shop-acc-phone').textContent = s.phone;
+      el('shop-acc-addr').textContent = `${s.address}, ${s.city}`;
+
+      const open = s.isOpen !== false;
+      el('shop-open-lbl').textContent = open ? 'Currently OPEN for customers' : 'Currently CLOSED';
+      el('shop-open-toggle').textContent = open ? 'OPEN' : 'CLOSED';
+      el('shop-open-toggle').className = open ? 'vh-btn btn-emerald shrink-0' : 'vh-btn btn-danger shrink-0';
+
+      el('shop-acc-qr').innerHTML = s.qrImage
+        ? `<img src="${s.qrImage}" onclick="openZoom('${s.qrImage}', 'Shop Payment QR')" style="width:100%;height:100%;object-fit:contain;cursor:pointer;" />`
+        : 'No QR';
+
+      const done = db.orders.filter(o => o.shopId === s.id && o.status === 'Delivered').length;
+      el('shop-hist-cnt').textContent = String(done);
+    }
+
+    function toggleShopStatus() {
+      const s = currentShop();
+      if (!s) return;
+      s.isOpen = !(s.isOpen !== false);
+      persist({ shop: s });
+      refreshOwnerUI(s);
+      toast(s.isOpen ? 'Shop is now OPEN' : 'Shop marked CLOSED');
+    }
+
+    function switchOwnerTab(tab) {
+      ['orders', 'catalog', 'add', 'shop'].forEach(t => {
+        el('owner-tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('#owner-nav .nav-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.otab === tab);
+      });
+      if (tab === 'orders') renderOwnerOrders();
+      if (tab === 'catalog') renderOwnerCatalog();
+      if (tab === 'shop') { const s = currentShop(); if (s) refreshOwnerUI(s); }
+    }
+
+    function setOwnerOrderFilter(f) {
+      ownerOrderFilter = f;
+      el('oc-ALL').className = f === 'ALL' ? 'vh-btn btn-primary' : 'vh-btn btn-soft';
+      el('oc-Store').className = f === 'Buy at Store' ? 'vh-btn btn-primary' : 'vh-btn btn-soft';
+      el('oc-Online').className = f === 'Buy Online' ? 'vh-btn btn-primary' : 'vh-btn btn-soft';
+      renderOwnerOrders();
+    }
+
+    function renderOwnerOrders() {
+      const s = currentShop();
+      if (!s) return;
+      const all = db.orders.filter(o => o.shopId === s.id);
+      const active = all.filter(o => o.status !== 'Delivered');
+
+      el('ocn-all').textContent = active.length;
+      el('ocn-store').textContent = active.filter(o => o.mode === 'Buy at Store').length;
+      el('ocn-online').textContent = active.filter(o => o.mode === 'Buy Online').length;
+      el('shop-hist-cnt').textContent = String(all.filter(o => o.status === 'Delivered').length);
+
+      const needAction = active.some(o => ['Pending Approval', 'Verifying Payment', 'Store Visit Requested'].includes(o.status));
+      el('owner-dot').classList.toggle('hidden', !needAction);
+
+      const list = ownerOrderFilter === 'ALL' ? active : active.filter(o => o.mode === ownerOrderFilter);
+      const box = el('owner-orders-list');
+      if (!list.length) {
+        box.innerHTML = `<div class="vh-card p-4 text-center text-xs text-sub">
+          <p>No active orders in this category.</p>
+          <p class="text-ok font-bold mt-1">Completed deliveries move automatically to Shop → History.</p>
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(o => {
+        let pill = '', ctrl = '';
+        if (o.mode === 'Buy at Store') {
+          if (o.status === 'Store Visit Requested') {
+            pill = `<span class="pill pill-indigo">Store Visit</span>`;
+            ctrl = `<div class="grid grid-cols-2 gap-2" onclick="event.stopPropagation()">
+              <button type="button" onclick="confirmStoreVisit('${o.id}')" class="vh-btn btn-emerald" style="min-height:40px;">✓ Confirm Visit</button>
+              <button type="button" onclick="rejectOrder('${o.id}')" class="vh-btn btn-danger" style="min-height:40px;">✕ Out of Stock</button>
+            </div>`;
+          } else if (o.status === 'Store Visit Confirmed') {
+            pill = `<span class="pill pill-emerald">Visit Confirmed ✓</span>`;
+            ctrl = `<div onclick="event.stopPropagation()">
+              <button type="button" onclick="completeDelivery('${o.id}')" class="vh-btn btn-emerald w-full" style="min-height:40px;">✓ Complete Pickup & Move to History</button>
+            </div>`;
+          } else {
+            pill = `<span class="pill pill-rose">${esc(o.status)}</span>`;
+          }
+        } else {
+          if (o.status === 'Pending Approval') {
+            pill = `<span class="pill pill-indigo">Pending Approval</span>`;
+            ctrl = `<div class="grid grid-cols-2 gap-2" onclick="event.stopPropagation()">
+              <button type="button" onclick="acceptOnlineOrder('${o.id}')" class="vh-btn btn-emerald" style="min-height:40px;">✓ Accept Order</button>
+              <button type="button" onclick="rejectOrder('${o.id}')" class="vh-btn btn-danger" style="min-height:40px;">✕ Out of Stock</button>
+            </div>`;
+          } else if (o.status === 'Order Accepted • Payment Pending') {
+            const tStr = o.paymentPaused ? 'Paused • Customer Paying' : (o.expiresAt ? fmtTimer(o.expiresAt - Date.now()) : '00:30');
+            pill = `<span class="pill pill-amber">Payment Pending</span>`;
+            ctrl = `<div class="p-3 flex items-center justify-between gap-2 text-xs font-bold" style="background:#FEF3C7;color:#78350F;border-radius:14px;">
+              <span>Waiting for QR payment</span>
+              <span data-timer="${o.id}" class="pill pill-light font-mono text-warn">${tStr}</span>
+            </div>`;
+          } else if (o.status === 'Verifying Payment') {
+            pill = `<span class="pill pill-indigo">Verifying Payment</span>`;
+            ctrl = `<div class="vh-soft p-3 flex flex-col gap-2" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs text-sub">12-Digit UTR:</span>
+                  <p class="text-sm font-mono font-extrabold text-brand">${esc(o.utr)}</p>
+                </div>
+                ${o.paymentScreenshot ? `<button type="button" onclick="openZoom('${o.paymentScreenshot}', 'UTR: ${esc(o.utr)} • ₹${o.price}')" class="vh-btn pill-light" style="min-height:36px;padding:6px 12px;">🖼️ View SS</button>` : ''}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="verifyPaid('${o.id}')" class="vh-btn btn-emerald" style="min-height:40px;">✓ Confirm Paid</button>
+                <button type="button" onclick="flagFakeUtr('${o.id}')" class="vh-btn btn-danger" style="min-height:40px;">✕ Fake / Not Paid</button>
+              </div>
+            </div>`;
+          } else if (o.status === 'Confirmed / Paid') {
+            pill = `<span class="pill pill-emerald">Payment Confirmed ✓</span>`;
+            ctrl = `${buildTracker(o)}<div class="mt-2" onclick="event.stopPropagation()"><button type="button" onclick="markPacked('${o.id}')" class="vh-btn btn-primary w-full" style="min-height:40px;">📦 Mark Packed</button></div>`;
+          } else if (o.status === 'Packed & Ready') {
+            pill = `<span class="pill pill-indigo">Packed & Ready</span>`;
+            ctrl = `${buildTracker(o)}<div class="mt-2" onclick="event.stopPropagation()"><button type="button" onclick="openDispatchSheet('${o.id}')" class="vh-btn btn-amber w-full" style="min-height:40px;">🚚 Out for Delivery</button></div>`;
+          } else if (o.status === 'Out for Delivery') {
+            pill = `<span class="pill pill-amber">Out for Delivery</span>`;
+            ctrl = `${buildTracker(o)}<div class="mt-2">${buildDispatchCard(o, true)}</div><div class="mt-2" onclick="event.stopPropagation()"><button type="button" onclick="completeDelivery('${o.id}')" class="vh-btn btn-emerald w-full" style="min-height:40px;">✓ Mark Delivered</button></div>`;
+          } else {
+            pill = `<span class="pill pill-rose">${esc(o.status)}</span>`;
+          }
+        }
+
+        return `
+          <div onclick="openReceipt('${o.id}', 'owner')" class="vh-card p-4 flex flex-col gap-2" style="cursor:pointer;">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                ${o.dressPhoto ? `<img src="${o.dressPhoto}" style="width:46px;height:46px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : ''}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-brand">${esc(o.code)}</span>
+                    <button type="button" onclick="openCustomerProfile('${o.id}', event)" class="text-sm font-extrabold underline text-left break-words">${esc(o.customerName)}</button>
+                  </div>
+                  <button type="button" onclick="openCustomerProfile('${o.id}', event)" class="text-xs font-bold text-brand text-left">@${esc(o.customerUsername)} • Tap for Customer ID</button>
+                </div>
+              </div>
+              ${pill}
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap text-xs">
+              <span class="pill ${o.mode === 'Buy Online' ? 'pill-amber' : 'pill-indigo'}">${esc(o.mode)}</span>
+              <span class="text-sub break-words">${o.mode === 'Buy at Store' ? `📅 ${esc(o.visitSlot)}` : `📍 ${esc(o.deliveryAddress)}`}</span>
+            </div>
+
+            <div class="vh-soft p-3 flex items-center justify-between text-xs">
+              <div>
+                <strong>${esc(o.dressTitle)} • ₹${o.price}</strong>
+                <p class="text-sub mt-1">Size: <strong>${esc(o.size)}</strong></p>
+              </div>
+              <span class="font-extrabold text-brand">Full Info →</span>
+            </div>
+
+            ${ctrl}
+          </div>`;
+      }).join('');
+    }
+
+    function acceptOnlineOrder(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = 'Order Accepted • Payment Pending';
+      o.paymentPaused = false;
+      o.expiresAt = Date.now() + 30000;
+      persist({ order: o });
+      renderOwnerOrders();
+      toast('Accepted! 30s QR payment window started.');
+    }
+
+    function confirmStoreVisit(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = 'Store Visit Confirmed';
+      persist({ order: o });
+      renderOwnerOrders();
+      toast('Store visit confirmed!');
+    }
+
+    function rejectOrder(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = 'Cancelled (Out of Stock)';
+      o.cancelNote = 'Outfit currently out of stock at store.';
+      persist({ order: o });
+      renderOwnerOrders();
+      toast('Order marked Out of Stock');
+    }
+
+    function verifyPaid(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = 'Confirmed / Paid';
+      persist({ order: o });
+      renderOwnerOrders();
+      toast('Payment confirmed!');
+    }
+
+    function flagFakeUtr(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = 'Cancelled (Invalid Payment)';
+      o.cancelNote = 'Payment not received / invalid UTR reported by shop owner.';
+      const u = db.users.find(x => x.id === o.customerId);
+      if (u) {
+        u.strikes = (u.strikes || 0) + 1;
+        persist({ order: o, user: u });
+      } else {
+        persist({ order: o });
+      }
+      renderOwnerOrders();
+      toast('Flagged invalid payment & added strike.');
+    }
+
+    function markPacked(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = 'Packed & Ready';
+      persist({ order: o });
+      renderOwnerOrders();
+      toast('Order marked Packed & Ready');
+    }
+
+    function openDispatchSheet(id) {
+      dispatchModalOrderId = id;
+      pickDispatchMode('Courier / App');
+      el('dm-link').value = '';
+      el('dm-code').value = '';
+      el('dm-msg').value = '';
+      el('modal-dispatch').classList.remove('hidden');
+    }
+
+    function pickDispatchMode(mode) {
+      dispatchMode = mode;
+      const isCourier = mode === 'Courier / App';
+      el('dm-courier').className = isCourier ? 'vh-btn btn-primary' : 'vh-btn btn-soft';
+      el('dm-self').className = !isCourier ? 'vh-btn btn-primary' : 'vh-btn btn-soft';
+      el('dm-courier-box').classList.toggle('hidden', !isCourier);
+    }
+
+    function saveDispatchInfo() {
+      const o = db.orders.find(x => x.id === dispatchModalOrderId);
+      if (!o) return;
+      const isCourier = dispatchMode === 'Courier / App';
+      const partner = isCourier ? el('dm-partner').value : 'Local / Self Delivery';
+      const link = isCourier ? el('dm-link').value.trim() : '';
+      const code = isCourier ? el('dm-code').value.trim() : '';
+      const message = el('dm-msg').value.trim();
+
+      if (isCourier && !link && !code) return toast('Enter tracking link or tracking code');
+      if (!message) return toast('Enter a short message for customer');
+
+      o.status = 'Out for Delivery';
+      o.dispatch = { mode: dispatchMode, partner, link, code, message };
+      persist({ order: o });
+      closeSheet('modal-dispatch');
+      renderOwnerOrders();
+      toast('Order marked Out for Delivery!');
+    }
+
+    function completeDelivery(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = 'Delivered';
+      o.deliveredAt = Date.now();
+      persist({ order: o });
+      renderOwnerOrders();
+      const s = currentShop();
+      if (s) refreshOwnerUI(s);
+      toast('Delivered! Moved to History → Delivery Completed is Here');
+    }
+
+    // ==================== FULL ORDER RECEIPT & HISTORY ====================
+    function openReceipt(orderId, role) {
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const isCust = role === 'customer';
+      const s = db.shops.find(x => x.id === o.shopId);
+      const u = db.users.find(x => x.id === o.customerId);
+
+      el('rc-title').textContent = `${o.code} • ${o.status}`;
+      el('rc-sub').textContent = o.mode;
+
+      const partyBlock = isCust
+        ? `<div onclick="openStoreProfile('${o.shopId}', event)" class="vh-soft p-3 flex items-center justify-between gap-3" style="cursor:pointer;">
+            <div class="flex items-center gap-3 min-w-0">
+              <div style="width:44px;height:44px;border-radius:14px;background:#FEF3C7;color:#78350F;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0;">
+                ${s && s.avatar ? `<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '🏪'}
+              </div>
+              <div class="min-w-0">
+                <p style="font-size:10px;" class="font-extrabold text-sub">SOLD BY (TAP FOR STORE ID & CONTACT)</p>
+                <h4 class="text-sm font-extrabold text-brand underline break-words">${esc(o.shopName)}</h4>
+                <p class="text-xs text-sub mt-1">📞 ${esc(o.shopPhone)} • ${esc(o.shopCity)}</p>
+              </div>
+            </div>
+            <span class="font-extrabold text-brand">→</span>
+          </div>`
+        : `<div onclick="openCustomerProfile('${o.id}', event)" class="vh-soft p-3 flex items-center justify-between gap-3" style="cursor:pointer;">
+            <div class="flex items-center gap-3 min-w-0">
+              <div style="width:44px;height:44px;border-radius:14px;background:var(--brand-indigo-soft);color:var(--brand-indigo);display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0;">
+                ${u && u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '👤'}
+              </div>
+              <div class="min-w-0">
+                <p style="font-size:10px;" class="font-extrabold text-sub">CUSTOMER (TAP FOR CUSTOMER ID & CONTACT)</p>
+                <h4 class="text-sm font-extrabold text-brand underline break-words">${esc(o.customerName)}</h4>
+                <p class="text-xs text-sub mt-1">@${esc(o.customerUsername)} • 📞 ${esc(o.customerPhone)}</p>
+              </div>
+            </div>
+            <span class="font-extrabold text-brand">→</span>
+          </div>`;
+
+      const locBlock = o.mode === 'Buy at Store'
+        ? `<div class="vh-soft p-3 text-xs">
+            <p class="font-extrabold text-brand">STORE VISIT SCHEDULE</p>
+            <p class="mt-1"><strong>Date & Time:</strong> ${esc(o.visitSlot)}</p>
+            <p class="mt-1"><strong>Store Address:</strong> ${esc(o.shopAddress)}, ${esc(o.shopCity)}</p>
+          </div>`
+        : `<div class="vh-soft p-3 text-xs">
+            <p class="font-extrabold text-brand">DELIVERY DETAILS</p>
+            <p class="mt-1"><strong>Receiver:</strong> ${esc(o.customerName)} (${esc(o.customerPhone)})</p>
+            <p class="mt-1 break-words"><strong>Address:</strong> ${esc(o.deliveryAddress)}</p>
+          </div>`;
+
+      el('rc-body').innerHTML = `
+        <div class="vh-soft p-3 flex items-center gap-3">
+          ${o.dressPhoto ? `<img src="${o.dressPhoto}" onclick="openZoom('${o.dressPhoto}', '${esc(o.dressTitle)}')" style="width:74px;height:74px;border-radius:16px;object-fit:cover;flex-shrink:0;cursor:pointer;" />` : ''}
+          <div>
+            <h4 class="text-base font-extrabold">${esc(o.dressTitle)}</h4>
+            <p class="text-sm font-extrabold text-brand mt-1">₹${o.price}</p>
+            <span class="pill pill-indigo mt-1">Size: ${esc(o.size)}</span>
+          </div>
+        </div>
+        ${partyBlock}
+        ${locBlock}
+        ${o.utr ? `<div class="vh-soft p-3 text-xs flex items-center justify-between"><span><strong>UTR:</strong> <span class="font-mono">${esc(o.utr)}</span></span>${o.paymentScreenshot ? `<button type="button" onclick="openZoom('${o.paymentScreenshot}', 'UTR: ${esc(o.utr)}')" class="vh-btn pill-light" style="min-height:34px;padding:4px 10px;">View SS</button>` : ''}</div>` : ''}
+        ${o.customerMessage ? `<div class="vh-soft p-3 text-xs"><span class="text-sub font-bold">Customer Note:</span><p class="mt-1">"${esc(o.customerMessage)}"</p></div>` : ''}
+        ${buildTracker(o)}
+        ${buildDispatchCard(o, !isCust)}
+        ${o.deliveredAt ? `<div class="p-3 text-xs font-extrabold" style="background:var(--brand-emerald-soft);color:var(--brand-emerald);border-radius:14px;">✓ Delivery Completed on ${new Date(o.deliveredAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div>` : ''}`;
+      el('modal-receipt').classList.remove('hidden');
+    }
+
+    function openHistorySheet(role) {
+      const isCust = role === 'customer';
+      const u = isCust ? currentCustomer() : null;
+      const s = !isCust ? currentShop() : null;
+      if (isCust && !u) return;
+      if (!isCust && !s) return;
+
+      const done = db.orders
+        .filter(o => (isCust ? o.customerId === u.id : o.shopId === s.id) && o.status === 'Delivered')
+        .sort((a, b) => (b.deliveredAt || b.createdAt) - (a.deliveredAt || a.createdAt));
+
+      el('hs-sub').textContent = `${done.length} completed delivery product(s)`;
+      const body = el('hs-body');
+      if (!done.length) {
+        body.innerHTML = `<div class="vh-soft p-4 text-center text-xs text-sub">No completed deliveries yet. Delivered products appear here automatically.</div>`;
+      } else {
+        body.innerHTML = done.map(o => {
+          const dt = new Date(o.deliveredAt || o.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+          const partyLink = isCust
+            ? `<button type="button" onclick="openStoreProfile('${o.shopId}', event)" class="text-xs font-extrabold text-brand underline">🏪 ${esc(o.shopName)}</button>`
+            : `<button type="button" onclick="openCustomerProfile('${o.id}', event)" class="text-xs font-extrabold text-brand underline">👤 ${esc(o.customerName)} (@${esc(o.customerUsername)})</button>`;
+
+          return `
+            <div onclick="openReceipt('${o.id}', '${role}')" class="vh-card p-4 flex flex-col gap-2" style="cursor:pointer;">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${o.dressPhoto ? `<img src="${o.dressPhoto}" style="width:52px;height:52px;border-radius:14px;object-fit:cover;flex-shrink:0;" />` : ''}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-extrabold text-brand">${esc(o.code)}</span>
+                      <strong class="text-sm break-words">${esc(o.dressTitle)}</strong>
+                    </div>
+                    <p class="text-xs font-bold mt-1">Size: ${esc(o.size)} • ₹${o.price}</p>
+                    <div class="mt-1">${partyLink}</div>
+                  </div>
+                </div>
+                <span class="pill pill-emerald shrink-0">Delivered ✓</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-sub pt-2" style="border-top:1px solid var(--line-soft);">
+                <span>${esc(o.mode)} • ${dt}</span>
+                <span class="font-extrabold text-brand">Receipt →</span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      el('modal-history').classList.remove('hidden');
+    }
+
+    // ==================== OWNER CATALOG & OUTFIT EDITOR (UNLIMITED MULTI-PHOTO) ====================
+    function renderOwnerSizes() {
+      el('owner-std-sizes').innerHTML = STD_SIZES.map(sz => `
+        <button type="button" onclick="toggleStdSize('${sz}')" class="size-pill ${ownerSizeSet.has(sz) ? 'active' : ''}" style="min-height:36px;padding:6px 10px;font-size:12px;">${sz}</button>
+      `).join('');
+    }
+
+    function toggleStdSize(sz) {
+      if (ownerSizeSet.has(sz)) ownerSizeSet.delete(sz);
+      else ownerSizeSet.add(sz);
+      renderOwnerSizes();
+    }
+
+    function renderDressPhotoGrid() {
+      const list = uploads.dressPhotos || [];
+      el('dress-photo-count').textContent = `${list.length} / 10`;
+      const grid = el('dress-photo-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="vh-soft p-3 text-center text-xs text-sub" style="grid-column:1/-1;">No photos selected yet. Tap above to pick one or multiple images.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((src, idx) => `
+        <div style="position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:1px solid var(--line-soft);background:var(--bg-soft);">
+          <img src="${src}" onclick="openZoom('${src}', 'Outfit Photo ${idx + 1}')" style="width:100%;height:100%;object-fit:cover;cursor:pointer;" />
+          ${idx === 0 ? `<span class="pill pill-amber" style="position:absolute;left:6px;bottom:6px;padding:2px 7px;font-size:10px;">Cover</span>` : ''}
+          <button type="button" onclick="removeDressPhoto(${idx})" aria-label="Remove photo" style="position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(15,23,42,0.82);color:#FFFFFF;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;">×</button>
+        </div>`).join('');
+    }
+
+    function removeDressPhoto(idx) {
+      uploads.dressPhotos.splice(idx, 1);
+      renderDressPhotoGrid();
+    }
+
+    function pickDressPhotos(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const room = 10 - uploads.dressPhotos.length;
+      if (room <= 0) {
+        input.value = '';
+        return toast('Maximum 10 photos allowed per outfit');
+      }
+      const batch = files.slice(0, room);
+      if (files.length > room) toast(`Only ${room} more photo(s) added (max 10)`);
+      let done = 0;
+      batch.forEach(file => {
+        resizeImageFile(file, 540, url => {
+          uploads.dressPhotos.push(url);
+          done++;
+          if (done === batch.length) {
+            renderDressPhotoGrid();
+            input.value = '';
+          }
+        });
+      });
+    }
+
+    function submitOutfit(e) {
+      e.preventDefault();
+      const s = currentShop();
+      if (!s) return;
+
+      const editId = el('edit-dress-id').value;
+      const title = el('dress-title').value.trim();
+      const category = el('dress-cat').value;
+      const price = Number(el('dress-price').value);
+      const inStock = el('dress-stock').value === 'true';
+      const rawOther = (el('dress-other-sizes').value || '').trim();
+
+      const sizes = Array.from(ownerSizeSet);
+      if (rawOther) {
+        if (/\s/.test(rawOther) && !rawOther.includes(',')) {
+          return toast('Use strict comma format for Other sizes (e.g. XL,XXL,S,M)');
+        }
+        const parts = rawOther.split(',').map(x => x.trim()).filter(Boolean);
+        if (parts.some(p => /\s{2,}/.test(p))) {
+          return toast('Separate custom sizes with commas (e.g. XL,XXL,S,M)');
+        }
+        parts.forEach(p => { if (!sizes.includes(p)) sizes.push(p); });
+      }
+
+      if (!sizes.length) return toast('Select at least one size');
+      const photos = (uploads.dressPhotos || []).filter(Boolean);
+      if (!photos.length) {
+        photos.push(createOutfitSvg('#2F3E75', '#4C62B0', title, category));
+      }
+
+      if (editId) {
+        const d = db.dresses.find(x => x.id === editId);
+        if (d) {
+          d.title = title; d.category = category; d.price = price; d.inStock = inStock; d.sizes = sizes;
+          d.photos = photos;
+          persist({ outfit: d });
+        }
+        toast('Outfit updated!');
+      } else {
+        const created = { id: 'dr_' + Date.now(), shopId: s.id, title, category, price, inStock, sizes, photos };
+        db.dresses.unshift(created);
+        persist({ outfit: created });
+        toast('Outfit published & synced!');
+      }
+
+      resetOutfitEditor();
+      switchOwnerTab('catalog');
+    }
+
+    function resetOutfitEditor() {
+      el('edit-dress-id').value = '';
+      el('outfit-form-hdr').textContent = 'Add New Outfit';
+      el('outfit-cancel-btn').classList.add('hidden');
+      el('dress-title').value = '';
+      el('dress-cat').value = 'Men';
+      el('dress-price').value = '';
+      el('dress-stock').value = 'true';
+      el('dress-other-sizes').value = '';
+      ownerSizeSet = new Set(['M', 'L', 'XL']);
+      uploads.dressPhotos = [];
+      if (el('dress-multi-input')) el('dress-multi-input').value = '';
+      renderDressPhotoGrid();
+      renderOwnerSizes();
+    }
+
+    function editOutfit(id) {
+      const d = db.dresses.find(x => x.id === id);
+      if (!d) return;
+      el('edit-dress-id').value = d.id;
+      el('outfit-form-hdr').textContent = 'Edit Outfit';
+      el('outfit-cancel-btn').classList.remove('hidden');
+      el('dress-title').value = d.title;
+      el('dress-cat').value = ['Men', 'Women', 'Kids'].includes(d.category) ? d.category : 'Men';
+      el('dress-price').value = d.price;
+      el('dress-stock').value = String(d.inStock);
+
+      ownerSizeSet = new Set(d.sizes.filter(sz => STD_SIZES.includes(sz)));
+      el('dress-other-sizes').value = d.sizes.filter(sz => !STD_SIZES.includes(sz)).join(',');
+      renderOwnerSizes();
+
+      uploads.dressPhotos = Array.isArray(d.photos) ? [...d.photos] : [];
+      renderDressPhotoGrid();
+      switchOwnerTab('add');
+    }
+
+    function removeOutfit(id) {
+      db.dresses = db.dresses.filter(x => x.id !== id);
+      persist({ deleteOutfitId: id });
+      renderOwnerCatalog();
+      toast('Outfit removed');
+    }
+
+    function renderOwnerCatalog() {
+      const s = currentShop();
+      if (!s) return;
+      const mine = db.dresses.filter(d => d.shopId === s.id);
+      el('owner-items-cnt').textContent = `${mine.length} items`;
+      const box = el('owner-catalog-list');
+      if (!mine.length) {
+        box.innerHTML = `<div class="vh-card p-4 text-center text-xs text-sub" style="grid-column:1/-1;">No outfits listed yet. Tap + Add below to publish!</div>`;
+        return;
+      }
+      box.innerHTML = mine.map(d => {
+        const img = (d.photos && d.photos[0]) || createOutfitSvg('#2F3E75', '#4C62B0', d.title, d.category);
+        return `
+          <div class="dress-card">
+            <div class="dress-img-wrap">
+              <img src="${img}" alt="${esc(d.title)}" />
+              <span class="pill pill-light" style="position:absolute;top:8px;left:8px;">${esc(d.category)}</span>
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold break-words">${esc(d.title)}</h3>
+                <p class="text-sm font-extrabold text-brand mt-1">₹${d.price}</p>
+                <p class="text-xs text-sub mt-1 break-words">Sizes: ${esc(d.sizes.join(', '))}</p>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 mt-3">
+                <button type="button" onclick="editOutfit('${d.id}')" class="vh-btn pill-amber" style="min-height:36px;padding:6px;">✏️ Edit</button>
+                <button type="button" onclick="removeOutfit('${d.id}')" class="vh-btn btn-danger" style="min-height:36px;padding:6px;">Delete</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== EDIT PROFILE / SHOP ====================
+    function openEditSheet(role) {
+      editTargetRole = role;
+      const isOwner = role === 'owner';
+      uploads.epAvatar = '';
+      uploads.epQr = '';
+      el('ed-title').textContent = isOwner ? 'Edit Shop Profile' : 'Edit Customer Profile';
+      el('ed-name-lbl').textContent = isOwner ? 'Shop / Boutique Name *' : 'Full Name *';
+      el('ed-owner-box').classList.toggle('hidden', !isOwner);
+      el('ed-addr-box').classList.toggle('hidden', !isOwner);
+      el('ed-qr-box').classList.toggle('hidden', !isOwner);
+
+      if (isOwner) {
+        const s = currentShop();
+        if (!s) return;
+        el('ed-name').value = s.name;
+        el('ed-owner').value = s.owner;
+        el('ed-phone').value = s.phone;
+        el('ed-city').value = s.city;
+        el('ed-addr').value = s.address;
+        el('ed-img-box').innerHTML = s.avatar ? `<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '🏪';
+        el('ed-qr-img').innerHTML = s.qrImage ? `<img src="${s.qrImage}" style="width:100%;height:100%;object-fit:contain;" />` : 'No QR';
+      } else {
+        const u = currentCustomer();
+        if (!u) return;
+        el('ed-name').value = u.name;
+        el('ed-phone').value = u.phone;
+        el('ed-city').value = u.city;
+        el('ed-img-box').innerHTML = u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;" />` : '👤';
+      }
+      el('modal-edit').classList.remove('hidden');
+    }
+
+    function saveProfileEdit(e) {
+      e.preventDefault();
+      if (editTargetRole === 'owner') {
+        const s = currentShop();
+        if (!s) return;
+        s.name = el('ed-name').value.trim();
+        s.owner = el('ed-owner').value.trim();
+        s.phone = el('ed-phone').value.trim();
+        s.city = el('ed-city').value.trim();
+        s.address = el('ed-addr').value.trim();
+        if (uploads.epAvatar) s.avatar = uploads.epAvatar;
+        if (uploads.epQr) s.qrImage = uploads.epQr;
+        persist({ shop: s });
+        refreshOwnerUI(s);
+      } else {
+        const u = currentCustomer();
+        if (!u) return;
+        u.name = el('ed-name').value.trim();
+        u.phone = el('ed-phone').value.trim();
+        u.city = el('ed-city').value.trim();
+        if (uploads.epAvatar) u.avatar = uploads.epAvatar;
+        persist({ user: u });
+        refreshCustomerUI(u);
+      }
+      closeSheet('modal-edit');
+      toast('Profile updated!');
+    }
+
+    // ==================== ZOOM, CLIPBOARD & 30s TIMER LOOP ====================
+    function openZoom(src, cap) {
+      el('zm-img').src = src;
+      el('zm-cap').textContent = cap || '';
+      el('modal-zoom').classList.remove('hidden');
+    }
+
+    function copyText(txt, label) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast(`${label} copied!`);
+      } catch (e) {
+        toast('Unable to copy');
+      }
+    }
+
+    function updateLiveTimers() {
+      let expiredOrder = null;
+      const now = Date.now();
+      db.orders.forEach(o => {
+        if (o.status === 'Order Accepted • Payment Pending' && !o.paymentPaused && o.expiresAt) {
+          const rem = o.expiresAt - now;
+          if (rem <= 0) {
+            o.status = 'Auto-Cancelled (Payment Timeout)';
+            o.cancelNote = '30-second QR payment window expired.';
+            o.expiresAt = null;
+            expiredOrder = o;
+          } else {
+            document.querySelectorAll(`[data-timer="${o.id}"]`).forEach(badge => {
+              badge.textContent = fmtTimer(rem);
+            });
+          }
+        }
+      });
+      if (expiredOrder) {
+        persist({ order: expiredOrder });
+        renderCustomerOrders();
+        renderOwnerOrders();
+      }
+    }
+
+    document.addEventListener('focusin', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+        document.body.classList.add('kb-open');
+        setTimeout(() => {
+          try { e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+        }, 250);
+      }
+    });
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        const a = document.activeElement;
+        if (!a || !['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName)) {
+          document.body.classList.remove('kb-open');
+        }
+      }, 150);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        hydrate();
+        syncTheme();
+        initPasswordIcons();
+        renderDressPhotoGrid();
+        if (db.session && db.session.role === 'customer' && currentCustomer()) {
+          launchCustomer();
+        } else if (db.session && db.session.role === 'owner' && currentShop()) {
+          launchOwner();
+        } else {
+          showScreen('screen-welcome');
+        }
+        initFirebaseSync();
+        setInterval(updateLiveTimers, 500);
+      } catch (e) {
+        showScreen('screen-welcome');
+      }
+    });
+  </script>
+</body>
+</html>
